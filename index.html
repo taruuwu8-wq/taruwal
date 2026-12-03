@@ -1591,7 +1591,9 @@ $("date").value=dkey(today());renderDate();
 setType("out");
 
 (async()=>{
-  const timer=setTimeout(()=>{$("status").hidden=false;$("status").textContent="ยังเชื่อมต่อข้อมูลไม่ได้ ตัวเลขอาจยังไม่ใช่ล่าสุด"},10000);
+  const timer=setTimeout(async()=>{$("status").hidden=false;$("status").textContent="ยังเชื่อมต่อข้อมูลไม่ได้ ตัวเลขอาจยังไม่ใช่ล่าสุด";
+    try{await S.db.doc("config/main").get({source:"server"});$("status").textContent="ต่อเซิร์ฟเวอร์ได้แล้ว ปิดแอปแล้วเปิดใหม่อีกครั้ง"}
+    catch(e){$("status").textContent="ต่อเซิร์ฟเวอร์ไม่ได้: "+(e&&e.code||"?")+" "+String(e&&e.message||"").slice(0,90)}},10000);
   const db=await window.claude?.use?.("db");
   if(!db){clearTimeout(timer);$("setup").hidden=false;$("setup").innerHTML="<p>หน้านี้ต้องเปิดจากบัญชีเจ้าของเพื่อดูและจดข้อมูล</p>";return}
   S.db=db;
