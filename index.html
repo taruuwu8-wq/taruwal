@@ -1,9 +1,9 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>กระเป๋าเงินของฉัน</title>
+<title>Wallet</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="กระเป๋าเงิน">
+<meta name="apple-mobile-web-app-title" content="Wallet">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#EEF3F0">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADRElEQVR4Xu3dzW0TUQCF0QmiAjZhQQOUQRuhDSQEBSAh0QZ1UAYNsGBFDSwsRSiJg69/7pt5PmcdYub56osniZWb2093CzzlhWNhH+PAOMgpB8pBTjlQDnLKgXKQUw6Ug5xyoBzklAPlIKccKAc55UA5yCkHykFOOVAOcsqBcpBTDpSDnHKgHOSUA+UgpxwoBznlQDnIKQfKQU45UA5yyoFykFMOlIOccqAc5JQD5SCnHCgHOeVAOci9zP/Jmf348PXMn3Ei7759HHg1NwP/AKBZHGjURMaMwyyO0J/IgBeklnGc/rm1x9G/wpmUT686jvK1Tal5htVxsC29cTQnP7faSfbGweaUxlEb+5XonGdpHGyRcbCXcWAc5JQD5SBXKsfbV2/y/xt7dc6zNA62qDeOztivQe0ke+Ngc6rjqE1+Ys0zrI5jWarXNp/mMpalPg77OFp5Gcsy6K0Ju+v8+efX0Sd1Vfqz2Bn5vhUT+a9Rsxg/jp2x188z2i9I2RDjYK+Rrznm8/rz+0tf1O8v3y/9EPeM4zwKs9jZPVBnIr6snEFtGfc6j2gcp+o8T0MYx0kmXsaYb59PY+5lGAfPcbdypOOy8eAu47hPUuM1R8/j+8/OHenRjKNk3w7WvA/jaHh+Aavdh3Fc3CHP/SEf02cc7GUcGAc55UA5xjnkO12HfEyfcjQ8/9yvcxl+ttKzbwGrXYZxVD3ewZqXsSytv5qwzm/ynGjlT+3pvObA3coFTJnDfynHSebeh3GcauJ9GMcZ9PfReUS/Jngeu2ercP/SmcWOcZxT85kr8GUFt7LklAPlIKccKAc55UA5yCkHykGuVI7CDx2uSuc8S+Ngi4yDFbzm6JTwGtROslqO2lVNrHmG1XGwLe1xNIc/n/LptcfR+V26KZWX0XvH25Mm+6W6y+nPYmdAOe6NuuZtGXhKN7ef7tZwWCrywMBN3FvLOFihkV9WWDnjYC/jwDjIKQfKQU45UA5yyoFykFMOlIOccqAc5JQD5SCnHCgHOeVAOcgpB8pBTjlQDnLKgXKQUw6Ug5xyoBzklAPlIKccKAc55UA5yCkHykFOOVAOcsqBcpBTDpSDnHKgHOSUA+UgpxwoB7m/S2d5ueyTNkMAAAAASUVORK5CYII=">
@@ -309,7 +309,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
 .paidn{font-size:13px;color:var(--muted);padding-top:8px}
 </style>
 <div class="wrap">
-  <div class="top"><h1>กระเป๋าเงินของฉัน</h1><span class="muted small" id="today"></span></div>
+  <div class="top"><h1>Wallet</h1><span class="muted small" id="today"></span></div>
   <div class="status" id="status" hidden></div>
 
   <div id="setup" class="panel empty" hidden>
@@ -457,7 +457,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
   const CFG={apiKey:"AIzaSyDQxNwMbwY7zDYvZHn7V4_F3trlKHST15c",authDomain:"mywal-5ed85.firebaseapp.com",projectId:"mywal-5ed85",storageBucket:"mywal-5ed85.firebasestorage.app",messagingSenderId:"1068943351930",appId:"1:1068943351930:web:40b815d076bcf00cdd5bc3"};
   const ov=document.createElement("div");ov.id="fbLogin";ov.hidden=true;
   ov.style.cssText="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:var(--bg,#EEF3F0);padding:20px";
-  ov.innerHTML='<form id="fbForm" style="width:100%;max-width:340px;display:grid;gap:12px;background:var(--surface,#fff);border:1px solid var(--line,#D9E2DC);border-radius:18px;padding:22px"><div style="font-size:20px;font-weight:700">💰 กระเป๋าเงินของฉัน</div><div style="color:var(--muted,#435249)">เข้าสู่ระบบเพื่อดูข้อมูลของคุณ</div><input id="fbEmail" type="email" autocomplete="username" placeholder="อีเมล" required style="padding:12px;font:inherit;border-radius:12px;border:1px solid var(--line,#D9E2DC)"><input id="fbPass" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required style="padding:12px;font:inherit;border-radius:12px;border:1px solid var(--line,#D9E2DC)"><button id="fbGo" type="submit" style="padding:12px;font:inherit;font-weight:600;border:0;border-radius:12px;background:var(--accent,#17795A);color:var(--accent-ink,#fff)">เข้าสู่ระบบ</button><div id="fbErr" style="color:var(--bad,#C0392B);min-height:1.2em"></div></form>';
+  ov.innerHTML='<form id="fbForm" style="width:100%;max-width:340px;display:grid;gap:12px;background:var(--surface,#fff);border:1px solid var(--line,#D9E2DC);border-radius:18px;padding:22px"><div style="font-size:20px;font-weight:700">💰 Wallet</div><div style="color:var(--muted,#435249)">เข้าสู่ระบบเพื่อดูข้อมูลของคุณ</div><input id="fbEmail" type="email" autocomplete="username" placeholder="อีเมล" required style="padding:12px;font:inherit;border-radius:12px;border:1px solid var(--line,#D9E2DC)"><input id="fbPass" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required style="padding:12px;font:inherit;border-radius:12px;border:1px solid var(--line,#D9E2DC)"><button id="fbGo" type="submit" style="padding:12px;font:inherit;font-weight:600;border:0;border-radius:12px;background:var(--accent,#17795A);color:var(--accent-ink,#fff)">เข้าสู่ระบบ</button><div id="fbErr" style="color:var(--bad,#C0392B);min-height:1.2em"></div></form>';
   document.addEventListener("DOMContentLoaded",()=>document.body.appendChild(ov));
   const msg=e=>({"auth/invalid-credential":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","auth/wrong-password":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","auth/user-not-found":"อีเมลหรือรหัสผ่านไม่ถูกต้อง","auth/too-many-requests":"ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่","auth/network-request-failed":"เชื่อมต่ออินเทอร์เน็ตไม่ได้"}[e&&e.code]||"เข้าสู่ระบบไม่สำเร็จ");
   let ready=null;
@@ -467,7 +467,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
     if(typeof firebase==="undefined"){ov.hidden=false;ov.querySelector("#fbErr").textContent="โหลดระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรช";return null}
     if(ready)return ready;
     firebase.initializeApp(CFG);const auth=firebase.auth(),fs=firebase.firestore();
-    fs.settings({ignoreUndefinedProperties:true});fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    fs.settings({ignoreUndefinedProperties:true,experimentalAutoDetectLongPolling:true,merge:true});fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
     ready=new Promise(res=>{auth.onAuthStateChanged(u=>{if(u){ov.hidden=true;res(fs)}else ov.hidden=false})});
     const go=()=>{const f=document.getElementById("fbForm");if(!f)return setTimeout(go,50);
       f.addEventListener("submit",async e=>{e.preventDefault();const b=f.querySelector("#fbGo"),er=f.querySelector("#fbErr");b.disabled=true;er.textContent="";
