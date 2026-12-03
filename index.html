@@ -1598,7 +1598,8 @@ setType("out");
   if(!db){clearTimeout(timer);$("setup").hidden=false;$("setup").innerHTML="<p>หน้านี้ต้องเปิดจากบัญชีเจ้าของเพื่อดูและจดข้อมูล</p>";return}
   S.db=db;
   const done=()=>{if(S.cfgLoaded&&S.txLoaded){clearTimeout(timer);$("status").hidden=true;autoSalary();autoSubs()}};
-  db.doc("config/main").onSnapshot(s=>{
+  const snap=(r,cb,er)=>window.FB?r.onSnapshot({includeMetadataChanges:true},cb,er):r.onSnapshot(cb,er);
+  snap(db.doc("config/main"),s=>{
     S.cfg=s.exists?s.data():null;if(!s.metadata.fromCache)S.cfgLoaded=true;
     if(!S.cfg&&S.cfgLoaded){$("setup").hidden=false;$("app").hidden=true}
     if(S.cfg&&curTab==="set"&&!$("settingsBox").open)$("settingsBox").open=true;
@@ -1606,7 +1607,7 @@ setType("out");
   },err=>{clearTimeout(timer);$("status").hidden=false;$("status").textContent="โหลดข้อมูลไม่ได้ ("+err.code+")"});
   db.collection("drinks").limit(200).onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=Array.isArray(d.data().items)?d.data().items:[]});S.drinks=o;scheduleRender()},()=>{});
   db.collection("wish").limit(300).onSnapshot(s=>{S.wish=s.docs.map(d=>({id:d.id,...d.data()}));scheduleRender()},()=>{});
-  db.collection("tx").limit(1000).onSnapshot(s=>{
+  snap(db.collection("tx").limit(1000),s=>{
     S.tx=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)S.txLoaded=true;done();scheduleRender();
   },err=>{$("status").hidden=false;$("status").textContent="โหลดรายการไม่ได้ ("+err.code+")"});
 })();
