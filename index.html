@@ -949,7 +949,7 @@ async function autoSalary(){
 /* monthly charges on a card land in the bill by themselves once their day has passed */
 async function autoSubs(){
   if(!S.db||!S.cfgLoaded||!S.txLoaded)return;
-  const keys=paidKeys(),t=today(),first=(S.tx.filter(x=>(x.key||"").startsWith("sub-")).map(x=>x.key.split(":")[1]+"-01").sort()[0])||dkey(new Date(t.getFullYear(),t.getMonth(),1));
+  const keys=paidKeys(),t=today(),first=(S.tx.filter(x=>(x.key||"").startsWith("sub-")&&x.date).map(x=>x.date).sort()[0])||dkey(new Date(t.getFullYear(),t.getMonth(),1));
   for(const s of (S.cfg.subs||[])) for(const back of [1,0]){
     if(!isCard(s.via)||!+s.day||!+s.amount)continue;
     const d=dayIn(t.getFullYear(),t.getMonth()-back,+s.day),mk=mkey(d),key="sub-"+s.id+":"+mk;
