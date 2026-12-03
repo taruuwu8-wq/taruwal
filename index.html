@@ -1605,14 +1605,31 @@ $("bkExport").addEventListener("click",async e=>{const b=e.currentTarget;if(!S.d
   try{toast("กำลังรวมข้อมูล...");const o=await bkCollect(),ok=await saveFile("wallet-backup-"+dkey(today())+".json",JSON.stringify(o));toast(ok?`สำรองแล้ว ${o.tx.length} รายการ`:"ยกเลิกการบันทึก")}
   catch(err){toast("สำรองไม่สำเร็จ"+(err&&err.code?" ("+err.code+")":""))}finally{b.disabled=false}});
 if(window.FB){$("fbOnly").hidden=false;$("fbLogout").addEventListener("click",()=>window.fbLogout&&window.fbLogout());
-  $("bkImport").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
-    try{const j=JSON.parse(await f.text());if(j.format!=="wallet-backup")throw 0;
+  const bkBox=document.createElement("div");bkBox.id="bkConfirm";bkBox.hidden=true;bkBox.className="review";$("fbOnly").insertBefore(bkBox,$("fbLogout"));
+  const bkRun=async(replace)=>{
+    const j=S.bkFile,ex=S.bkExtra||{};if(!j)return;bkBox.querySelectorAll("button").forEach(b=>b.disabled=true);
+    try{
       const jobs=[];if(j.config)jobs.push(()=>S.db.doc("config/main").set(j.config));
       for(const n of ["tx","drinks","wish"])for(const x of j[n]||[])jobs.push(()=>S.db.collection(n).doc(x.id).set(x.data));
+      if(replace)for(const n of ["tx","drinks","wish"])for(const id of ex[n]||[])jobs.push(()=>S.db.collection(n).doc(id).delete());
       toast(`กำลังนำเข้า ${jobs.length} รายการ...`);
       for(let i=0;i<jobs.length;i+=20)await Promise.all(jobs.slice(i,i+20).map(f=>f()));
-      toast(`นำเข้าแล้ว ${jobs.length} รายการ`)}catch(_){toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป")}
-    e.target.value=""})}
+      toast("นำเข้าเสร็จแล้ว");bkBox.hidden=true;S.bkFile=null;S.bkExtra=null;
+    }catch(err){toast("นำเข้าไม่สำเร็จ"+(err&&err.code?" ("+err.code+")":""));bkBox.querySelectorAll("button").forEach(b=>b.disabled=false)}
+  };
+  bkBox.addEventListener("click",e=>{const id=e.target.id;if(id==="bkReplace")bkRun(true);else if(id==="bkMerge")bkRun(false);else if(id==="bkCancel"){bkBox.hidden=true;S.bkFile=null;S.bkExtra=null}});
+  $("bkImport").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+    let j;try{j=JSON.parse(await f.text());if(j.format!=="wallet-backup")throw 0}catch(_){toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป");return}
+    try{
+      toast("กำลังตรวจข้อมูล...");const ex={};let n=0;
+      for(const c of ["tx","drinks","wish"]){const ids=new Set((j[c]||[]).map(x=>x.id));const snap=await S.db.collection(c).limit(1000).get();ex[c]=snap.docs.map(d=>d.id).filter(id=>!ids.has(id));n+=ex[c].length}
+      S.bkFile=j;S.bkExtra=ex;
+      bkBox.hidden=false;
+      bkBox.innerHTML=`<div><b>ไฟล์สำรองมี ${(j.tx||[]).length} รายการจด</b></div><div class="small mute">ในแอปนี้มี ${n} รายการที่ไม่อยู่ในไฟล์ (เช่น รายการที่ลงเพิ่มหรือค้างอยู่)</div>`
+        +(n?`<button type="button" class="primary" id="bkReplace">นำเข้า และลบ ${n} รายการนั้น (ให้ตรงกับไฟล์)</button>`:"")
+        +`<button type="button" class="dmini" id="bkMerge" style="width:100%">${n?"นำเข้าอย่างเดียว (เก็บของเดิมไว้)":"นำเข้า"}</button><button type="button" class="dmini" id="bkCancel" style="width:100%">ยกเลิก</button>`;
+    }catch(err){toast("อ่านข้อมูลในแอปไม่ได้"+(err&&err.code?" ("+err.code+")":""))}
+  })}
 
 document.querySelectorAll(".fold").forEach(d=>{try{if(localStorage.getItem("fold:"+d.id)==="1")d.open=true}catch(_){}
   d.addEventListener("toggle",()=>{try{localStorage.setItem("fold:"+d.id,d.open?"1":"0")}catch(_){}})});
