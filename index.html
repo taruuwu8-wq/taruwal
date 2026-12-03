@@ -1022,6 +1022,61 @@ $("initBtn").addEventListener("click",async()=>{
   await S.db.doc("config/main").set({payday:3,pockets:[{id:"main",name:"ใช้จ่ายทั่วไป"},{id:"reserve",name:"กันจ่ายหนี้"},{id:"emergency",name:"สำรองฉุกเฉิน",monthly:0}],accounts:[{id:"cash",name:"เงินสด"}],debts:[],cards:[],subs:[],opening:{main:0,reserve:0,accounts:{}},planStart:"2027-01"});
 });
 
+
+/* ---- in-browser slip reader (Tesseract.js), used when Claude's sample() is not available ---- */
+const OCR={w:null,p:null};
+const loadJs=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=()=>no(new Error("load"));document.head.appendChild(e)});
+async function ocrWorker(){
+  if(OCR.w)return OCR.w;
+  if(!OCR.p)OCR.p=(async()=>{
+    if(!window.Tesseract)await loadJs("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+    return await Tesseract.createWorker("tha",1,{langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/tha@1.0.0/4.0.0_best_int"});
+  })();
+  try{OCR.w=await OCR.p}catch(e){OCR.p=null;throw e}
+  return OCR.w;
+}
+const TH_MON=["มค","กพ","มีค","เมย","พค","มิย","กค","สค","กย","ตค","พย","ธค"];
+function slipMonth(tok){
+  const t=String(tok).replace(/[\s.]/g,"").replace(/8/g,"ธ");
+  const i=TH_MON.indexOf(t);if(i>=0)return i;
+  const c=TH_MON.map((m,j)=>[j,m]).filter(([j,m])=>m.length===t.length&&[...m].filter((ch,k)=>ch!==t[k]).length<=1);
+  return c.length===1?c[0][0]:-1;
+}
+function slipYear(y){y=+y;return y>=2400?y-543:y<100?y+2500-543:y}
+function cleanPayee(x){const ch=String(x).split(/\s{2,}/).filter(y=>/[ก-ฮA-Za-z]/.test(y)).sort((a,b)=>b.length-a.length)[0]||"";return ch.replace(/^[๐-๙\s'’`´"|!]+/,"").replace(/[|!]+$/,"").trim().slice(0,40)}
+function parseSlipText(tx){
+  const t=String(tx||"").replace(/\r/g,"");
+  const num2=/(\d{1,3}(?:,\d{3})+|\d+)\.\d{2}/;
+  let amount=0;
+  const k=t.search(/จ.{0,2}นวน/);
+  if(k>=0){const m=t.slice(k).match(num2);if(m)amount=num(m[0])}
+  if(!(amount>0)){const m=[...t.matchAll(/((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})\s*บาท/g)].map(x=>num(x[1])).filter(x=>x>0);if(m.length)amount=m[0]}
+  let date=null,m1=t.match(/(\d{1,2})\s+(\S{1,6}?)\s+(\d{4}|\d{2})(?=\s|$)/);
+  if(m1){const mo=slipMonth(m1[2]);if(mo>=0)date=slipYear(m1[3])+"-"+String(mo+1).padStart(2,"0")+"-"+String(+m1[1]).padStart(2,"0")}
+  if(!date){const m2=t.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);if(m2)date=slipYear(m2[3])+"-"+String(+m2[2]).padStart(2,"0")+"-"+String(+m2[1]).padStart(2,"0")}
+  const rm=t.match(/(?:เลขท.{0,3}รายการ|เลขอ้างอิง|รหัสอ้างอิง|Ref)[^A-Za-z0-9]{0,6}([A-Za-z0-9]{8,30})/i);
+  const ref=rm?rm[1]:null;
+  const kb=t.search(/กสิกร|K\s?PLUS|KBank/i),bb=t.search(/กรุงเทพ|Bualuang|BBL/i);
+  const from=kb>=0&&(bb<0||kb<bb)?"kbank":bb>=0?"bbl":null;
+  const lines=t.split("\n").map(x=>x.replace(/[|!]/g," ").trim()).filter(Boolean);
+  let payee="";const ai=lines.findIndex(x=>/[xX*%]{2,}.{0,3}[xX*%]?.*\d{3,4}/.test(x));
+  if(ai>=0){const c=lines.slice(ai+1).find(x=>/[ก-๙]{3,}/.test(x)&&!/^(น\.ส\.|นาย|นาง)/.test(x));if(c)payee=cleanPayee(c)}
+  if(!payee){const c=lines.find(x=>/^(น\.ส\.|นาย|นาง)/.test(x));if(c)payee=cleanPayee(c)}
+  const low=t.toLowerCase();
+  let category="อื่นๆ";
+  if(/ปตท|ptt|บางจาก|เชลล์|shell|caltex|น้ำมัน|esso/.test(low))category="น้ำมัน";
+  else if(/grab|แกร็บ|line\s?man|ไลน์แมน|foodpanda/.test(low))category="แกร็บ/เดลิเวอรี่";
+  else if(/ร้าน|ข้าว|อาหาร|ก๋วยเตี๋ยว|ครัว|หมูกระทะ|ชาบู|ส้มตำ/.test(low))category="กินข้าว";
+  else if(/กาแฟ|coffee|cafe|คาเฟ่|ชา|amazon|อเมซอน|starbucks/.test(low))category="เครื่องดื่ม";
+  const own=/make/i.test(t);
+  return {amount,date,payee,from_account:from,to_account:own?"make":null,type:own?"xfer":"out",category,ref};
+}
+async function ocrSlipFile(f){
+  const w=await ocrWorker();
+  const r=await w.recognize(f);
+  return parseSlipText(r.data.text);
+}
+const ocrSample={async json(_p,o){const out=[];for(const f of o.images)out.push(await ocrSlipFile(f));return out}};
 /* read a bank slip with Claude and prefill the form */
 function slipMsg(t,warn){const el=$("slipMsg");el.textContent=t;el.classList.toggle("warn",!!warn)}
 $("slipBtn").addEventListener("click",()=>$("slipFile").click());
@@ -1072,7 +1127,7 @@ $("slipReview").addEventListener("click",async e=>{
 $("slipFile").addEventListener("change",async()=>{
   let files=[...$("slipFile").files];if(!files.length||!S.sample||!S.cfg)return;
   const max=S.slipMax||5;if(files.length>max){files=files.slice(0,max);toast("อ่านได้ครั้งละ "+max+" รูป ใช้ "+max+" รูปแรก")}
-  $("slipBtn").disabled=true;slipMsg("กำลังอ่าน "+files.length+" สลิป…");S.slipItems=[];renderReview();
+  $("slipBtn").disabled=true;slipMsg("กำลังอ่าน "+files.length+" สลิป…"+(S.sample===ocrSample&&!OCR.w?" (ครั้งแรกต้องโหลดตัวอ่านก่อน อาจใช้เวลาสักครู่)":""));S.slipItems=[];renderReview();
   try{
     const r=await S.sample.json(slipPrompt(files.length),{images:files,modelTier:"quick"});
     const items=(Array.isArray(r)?r:[r]).map(normSlip).filter(Boolean);
@@ -1534,7 +1589,7 @@ $("saveQuick").addEventListener("click",async()=>{
   const x={label:($("note").value.trim()||S.cat).slice(0,24),amount:a,cat:S.cat,via:$("via").value};
   await S.db.doc("config/main").update({quick:[...quickList(),x].slice(0,12)});toast("เก็บทางลัด "+x.label+" แล้ว");
 });
-(async()=>{const s=await window.claude?.use?.("sample");if(!s)return;const lim=await s.limits().catch(()=>null);if(lim?.images){S.sample=s;S.slipMax=lim.images.maxCount||5;$("slipFile").accept=lim.images.mediaTypes.join(",");$("slipRow").hidden=false}})();
+(async()=>{const s=await window.claude?.use?.("sample");if(!s){if(window.FB){S.sample=ocrSample;S.slipMax=5;$("slipFile").accept="image/*";$("slipRow").hidden=false}return}const lim=await s.limits().catch(()=>null);if(lim?.images){S.sample=s;S.slipMax=lim.images.maxCount||5;$("slipFile").accept=lim.images.mediaTypes.join(",");$("slipRow").hidden=false}})();
 
 
 /* ---- backup / restore ---- */
