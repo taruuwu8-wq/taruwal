@@ -681,11 +681,12 @@ function cardState0(card){
   const stmts=[...map.values()].sort((a,b)=>a.close-b.close);
   let p=paid;for(const s of stmts){const use=Math.min(p,s.amt);s.left=s.amt-use;p-=use;s.closed=s.close<t}
   /* a partial payment (e.g. the minimum) moves what is left of earlier bills into the next one */
-  const part=S.tx.filter(x=>x.type==="cardpay"&&x.partial&&txCard(x)===card.id).map(x=>x.date).sort().pop();
-  if(part){let carry=0;for(const s of stmts)if(dkey(s.close)<=part&&s.left>0.5){carry+=s.left;s.left=0}
-    if(carry>0){let nx=stmts.find(s=>dkey(s.close)>part);
-      if(!nx){const cl=closeFor(parseD(part));nx={close:cl,due:dueFor(cl),amt:0,expected:0,left:0,closed:cl<t};stmts.push(nx);stmts.sort((a,b)=>a.close-b.close)}
-      nx.left+=carry}}
+  const partTx=S.tx.filter(x=>x.type==="cardpay"&&x.partial&&txCard(x)===card.id).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.created||0)-(b.created||0)).pop();
+  if(partTx){const cut=partTx.forClose&&partTx.forClose>partTx.date?partTx.forClose:partTx.date;let carry=0;
+    for(const s of stmts)if(dkey(s.close)<=cut&&s.left>0.5){carry+=s.left;s.left=0}
+    if(carry>0){let nx=stmts.find(s=>dkey(s.close)>cut);
+      if(!nx){const base=parseD(cut),cl=closeFor(new Date(base.getFullYear(),base.getMonth(),base.getDate()+1));nx={close:cl,due:dueFor(cl),amt:0,expected:0,left:0,closed:cl<t};stmts.push(nx);stmts.sort((a,b)=>a.close-b.close)}
+      nx.left+=carry;nx.carry=(nx.carry||0)+carry}}
   return {has,total,stmts,closeFor,dueFor};
 }
 
@@ -710,6 +711,34 @@ function compute0(){
   return {b,ac,card,partner};
 }
 const instDue=(d,i)=>d.dueDay?dayIn(+i.m.slice(0,4),+i.m.slice(5)-1,+d.dueDay):null;
+
+function payPrevHtml(a,full,nextDue,inPd){
+  if(!(a>0))return`<div class="small muted">ใส่ยอดที่ต้องการจ่าย เพื่อดูยอดยกไปรอบหน้า</div>`;
+  if(a>full+0.5)return`<div class="small" style="color:var(--bad)">ยอดเกินบิลที่ค้างอยู่ (${baht2(full)})</div>`;
+  const carry=Math.max(0,r2(full-a)),proj=S._proj??0,np=inPd?r2(proj+carry):r2(proj-a);
+  const npTxt=np<0?`<b style="color:var(--bad)">ยังขาดอีก ${baht2(-np)}</b>`:`<b style="color:var(--accent)">เหลือ ${baht2(np)}</b>`;
+  return carry>0.5
+    ?`<div class="small">ยกไปรอบเดือนหน้า${nextDue?" (ครบ "+esc(nextDue)+")":""}: <b class="num" style="color:var(--warn)">${baht2(carry)}</b></div><div class="small">หลังจ่ายแล้ว ก่อนเงินเดือนเข้า: ${npTxt}</div>`
+    :`<div class="small" style="color:var(--accent)">จ่ายเต็มบิล · ไม่มีค้างยกไปรอบหน้า</div><div class="small">ก่อนเงินเดือนเข้า: ${npTxt}</div>`;
+}
+function updatePayPrev(){
+  const inp=$("payAmt"),pv=$("payPrev");if(!inp||!pv)return;
+  pv.innerHTML=payPrevHtml(num(inp.value),+inp.dataset.full||0,inp.dataset.ndue||"",inp.dataset.inpd==="1");
+}
+function cardPayBox(cardId,full,nextDue,inPd,forClose){
+  const f=r2(full),min10=Math.max(100,Math.ceil(f*0.1)),val=S.payAmt??String(f);
+  return `<div class="review editbox" style="margin:6px 0 8px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="small"><b>ยอดที่จ่าย</b> (ใส่น้อยกว่าได้ ยกที่เหลือไปเดือนหน้า)</span>
+      <span style="display:flex;gap:5px">${min10<f-1?`<button type="button" class="ghost" style="padding:4px 9px;font-size:12.5px" data-payset="${min10}">ขั้นต่ำ ~10% (${baht(min10)})</button>`:""}<button type="button" class="ghost" style="padding:4px 9px;font-size:12.5px" data-payset="${f}">เต็มบิล</button></span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">
+      <input id="payAmt" inputmode="decimal" autocomplete="off" value="${esc(val)}" data-full="${f}" data-ndue="${esc(nextDue||"")}" data-inpd="${inPd?"1":"0"}" aria-label="ยอดที่จ่าย" style="font:inherit;font-size:18px;font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0">
+      <button type="button" class="paybtn" data-cardgo="${esc(cardId)}" data-full="${f}" data-fc="${esc(forClose||"")}">ยืนยันจ่าย</button>
+    </div>
+    <div id="payPrev">${payPrevHtml(num(val),f,nextDue,inPd)}</div>
+  </div>`;
+}
 
 function render(){
   if(!S.cfg) return;
@@ -739,10 +768,14 @@ function render(){
   for(const c of cardsOf()){
     const st=cardState(c);
     if(!st.has){ if(st.total>0.5) cardDue.push({card:c,a:st.total,when:"ยังไม่ได้ตั้งรอบบิล",sort:pd}); continue }
-    for(const s of st.stmts) if(s.left>0.5&&s.due<pd) cardDue.push({card:c,a:s.left,when:"ครบ "+dl(s.due)+" · จาก "+acctShort(payFromOf(c.id))+(s.closed?"":" · รอบยังไม่ปิด"),sort:s.due});
+    for(const s of st.stmts) if(s.left>0.5&&s.due<pd){
+      const nxCl=st.closeFor(new Date(s.close.getFullYear(),s.close.getMonth(),s.close.getDate()+1));
+      cardDue.push({card:c,a:s.left,when:"ครบ "+dl(s.due)+" · จาก "+acctShort(payFromOf(c.id))+(s.closed?"":" · รอบยังไม่ปิด"),sort:s.due,close:dkey(s.close),nextDue:dl(st.dueFor(nxCl))});
+    }
   }
   const unpaid=due.filter(x=>!x.paid).reduce((s,x)=>s+x.a,0)+cardDue.reduce((s,x)=>s+x.a,0);
   const avail=(b.main||0)+(b.reserve||0),proj=avail-unpaid;
+  S._proj=proj;
   const goal=+S.cfg.goalLeft||0,days=Math.max(1,Math.round((pd-t)/864e5)),perDay=(proj-goal)/days;
   const st=proj<0?"neg":perDay<100?"tight":"ok";
   const fc=$("forecast");fc.className="forecast "+st;
@@ -777,7 +810,7 @@ function render(){
   $("dueList").innerHTML=(near.length?near.map(x=>{
     if(x.kind==="drink") return `<div class="item"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span><button class="paybtn" data-drinkpay="${x.m}">จ่ายแล้ว</button></div>`;
     if(x.kind==="card"){const open=S.payOpen===x.card.id;return `<div class="item"><div class="grow"><div class="t">บิล ${esc(x.card.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span><button class="paybtn" data-cardopen="${esc(x.card.id)}">${open?"ปิด":"จ่ายบิล"}</button></div>`
-      +(open?`<div class="item"><div class="grow"><div class="s">ยอดที่จ่าย · ใส่น้อยกว่าได้ ที่เหลือยกไปรอบหน้า</div><input id="payAmt" inputmode="decimal" autocomplete="off" value="${esc(S.payAmt??String(r2(x.a)))}" aria-label="ยอดที่จ่าย"></div><button class="paybtn" data-cardgo="${esc(x.card.id)}" data-full="${r2(x.a)}">ยืนยันจ่าย</button></div>`:"")}
+      +(open?cardPayBox(x.card.id,x.a,x.nextDue,true,x.close):"")}
     return `<div class="item${x.paid?" isdone":""}"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span>${x.paid?`<span class="paid">จ่ายแล้ว</span>`:`<button class="paybtn" data-pay="${esc(x.key)}" data-amt="${x.a}" data-name="${esc(x.name)}" data-pcat="${esc(x.cat)}" data-acct="${esc(x.acct)}" data-date="${x.date||""}">จ่ายแล้ว</button>`}</div>`}).join(""):`<div class="empty">7 วันนี้ไม่มีอะไรต้องจ่ายแล้ว 🎉</div>`)+(paidN||later?`<div class="paidn">${[paidN?"จ่ายแล้ว "+paidN+" รายการ":"",later?"อีก "+later+" รายการก่อนเงินเดือน ดูในปฏิทิน":""].filter(Boolean).join(" · ")}</div>`:"");
 
   const setBdg=(id,txt,cls="")=>{const el=$(id);if(!el)return;el.textContent=txt;el.className="fbadge"+(cls?" "+cls:"");el.hidden=!txt};
@@ -786,18 +819,22 @@ function render(){
   const subs=S.cfg.subs||[];
   $("cards").innerHTML=cardsOf().length?cardsOf().map(c=>{
     const s=cardState(c),onCard=subs.filter(x=>x.via===c.id),inst=debtCharges(c.id);
-    let body,bi=[],ci=[],dueB=null;
-    if(!s.has) body=`<div class="warnline">ยังไม่ได้ใส่วันตัดรอบ ตั้งได้ในตั้งค่า</div><div class="stm"><div><span class="subline">ยอดค้างทั้งหมด</span><b>${baht2(s.total)}</b></div></div>`;
+    let body,bi=[],ci=[],dueB=null,payAmt=0,payInPd=false,payNx="",payFc="";
+    if(!s.has){body=`<div class="warnline">ยังไม่ได้ใส่วันตัดรอบ ตั้งได้ในตั้งค่า</div><div class="stm"><div><span class="subline">ยอดค้างทั้งหมด</span><b>${baht2(s.total)}</b></div></div>`;payAmt=s.total;payInPd=s.total>0.5}
     else{
-      const billed=s.stmts.filter(x=>x.closed&&x.left>0.5),cur=s.stmts.find(x=>!x.closed&&x.left>0.5)||{close:s.closeFor(t),left:0};
-      const bl=billed.reduce((a,x)=>a+x.left,0),nb=billed[0];
+      const billed=s.stmts.filter(x=>x.closed&&x.left>0.5),cur=s.stmts.find(x=>!x.closed&&x.left>0.5)||{close:s.closeFor(t),left:0,carry:0};
+      const bl=billed.reduce((a,x)=>a+x.left,0),nb=billed[0],blCarry=billed.reduce((a,x)=>a+(x.carry||0),0);
       const dueC=s.dueFor(cur.close);dueB=nb?nb.due:s.dueFor(dayIn(cur.close.getFullYear(),cur.close.getMonth()-1,+c.closeDay));
       const ics=[];for(const d of S.cfg.debts) if(d.onCard===c.id) for(const i of d.installments) if(!keys.has(d.id+":"+i.m)){const dd=instDue(d,i);if(dd) ics.push({name:d.name,a:+i.a,due:dd})}
       bi=ics.filter(x=>x.due<=dueB);ci=ics.filter(x=>x.due>dueB&&x.due<=dueC);
       const sum=l=>l.reduce((a,x)=>a+x.a,0);
-      body=`<div class="stm"><div><span class="subline">รอจ่าย · ครบ ${dl(dueB)}</span><b>${baht2(bl+sum(bi))}</b></div><div><span class="subline">รอบนี้ · ครบ ${dl(dueC)}</span><b>${baht2(cur.left+sum(ci))}</b></div></div>`;
+      body=`<div class="stm"><div><span class="subline">รอจ่าย · ครบ ${dl(dueB)}</span><b>${baht2(bl+sum(bi))}</b>${blCarry>0.5?`<span class="subline" style="color:var(--warn)">รวมยกมา ${baht2(blCarry)}</span>`:""}</div><div><span class="subline">รอบนี้ · ครบ ${dl(dueC)}</span><b>${baht2(cur.left+sum(ci))}</b>${cur.carry>0.5?`<span class="subline" style="color:var(--warn)">รวมยกมา ${baht2(cur.carry)}</span>`:""}</div></div>`;
+      if(bl>0.5){payAmt=bl;payInPd=dueB<pd;payNx=dl(dueC);payFc=dkey(billed[billed.length-1].close)}
+      else if(cur.left>0.5){payAmt=cur.left;payInPd=dueC<pd;const nxCl=s.closeFor(new Date(cur.close.getFullYear(),cur.close.getMonth(),cur.close.getDate()+1));payNx=dl(s.dueFor(nxCl));payFc=dkey(cur.close)}
     }
-    return `<div class="cardbox"><div class="hd"><b>${esc(c.name)}</b>${s.has?`<span class="cyc">ตัด ${c.closeDay} · ครบ ${c.dueDay}</span>`:""}</div>${body}
+    const ckey="card:"+c.id,copen=S.payOpen===ckey;
+    return `<div class="cardbox"><div class="hd"><b>${esc(c.name)}</b><span style="display:flex;gap:6px;align-items:center">${s.has?`<span class="cyc">ตัด ${c.closeDay} · ครบ ${c.dueDay}</span>`:""}${payAmt>0.5?`<button type="button" class="paybtn" data-cardopen="${esc(ckey)}">${copen?"ปิด":"จ่ายบิล"}</button>`:""}</span></div>${body}
+    ${copen&&payAmt>0.5?cardPayBox(c.id,payAmt,payNx,payInPd,payFc):""}
     ${(bi.length||ci.length||onCard.length)?`<button type="button" class="cmore" data-cmore="${esc(c.id)}">${S.cmore?.[c.id]?"ซ่อน ▴":"ยอดนี้มีอะไรบ้าง ▾"}</button>`:""}
     ${S.cmore?.[c.id]&&(bi.length||ci.length)?`<div class="subline">รวมผ่อน: ${[...bi,...ci].map(i=>esc(i.name.replace(/\s*\(.*$/,""))+" "+baht2(i.a)).join(" · ")}</div>`:""}
     ${S.cmore?.[c.id]&&onCard.length?`<div class="subline">รายเดือน: ${onCard.map(x=>esc(x.name)).join(", ")} · ${baht2(onCard.reduce((a,x)=>a+ +x.amount,0))}/เดือน</div>`:""}</div>`}).join(""):`<div class="empty">ยังไม่มีบัตร เพิ่มได้ในตั้งค่า</div>`;
@@ -1111,8 +1148,9 @@ async function autoSubs(){
   }
 }
 
-document.addEventListener("input",e=>{if(e.target.id==="payAmt")S.payAmt=e.target.value});
+document.addEventListener("input",e=>{if(e.target.id==="payAmt"){S.payAmt=e.target.value;updatePayPrev()}});
 document.addEventListener("click",async e=>{
+  const ps=e.target.closest("[data-payset]");if(ps){const inp=$("payAmt");if(inp){inp.value=ps.dataset.payset;S.payAmt=inp.value;updatePayPrev();inp.focus()}return}
   const gl=e.target.closest("[data-goal]");if(gl){await S.db.doc("config/main").update({goalLeft:+gl.dataset.goal});return}
   const sx=e.target.closest("[data-subicx]");if(sx){readDraftInputs();delete getDraft().subs[+sx.dataset.subicx].icon;renderSettings();return}
   const tb=e.target.closest(".seg button");if(tb){setType(tb.dataset.type);return}
@@ -1139,9 +1177,11 @@ document.addEventListener("click",async e=>{
   if(cg){const full=+cg.dataset.full,a=num($("payAmt")?.value)||full;
     if(a<=0){toast("ใส่ยอดที่จ่าย");return}
     if(a>full+0.5){toast("ยอดเกินบิลที่ค้างอยู่");return}
-    const part=a<full-0.5;cg.disabled=true;
-    await addTx({type:"cardpay",amount:a,cardId:cg.dataset.cardgo,pocket:"main",account:payFromOf(cg.dataset.cardgo),date:dkey(today()),partial:part});
-    S.payOpen=null;S.payAmt=null;toast(part?"จ่ายบางส่วนแล้ว ที่เหลือยกไปรอบหน้า":"จ่ายบิลแล้ว");return}
+    const part=a<full-0.5,fc=cg.dataset.fc||"";cg.disabled=true;
+    const tx={type:"cardpay",amount:a,cardId:cg.dataset.cardgo,pocket:"main",account:payFromOf(cg.dataset.cardgo),date:dkey(today()),partial:part};
+    if(part&&fc)tx.forClose=fc;
+    const id=await addTx(tx);
+    S.payOpen=null;S.payAmt=null;toast(part?"จ่ายขั้นต่ำแล้ว ยก "+baht2(r2(full-a))+" ไปเดือนหน้า":"จ่ายบิลแล้ว",id?async()=>{await S.db.collection("tx").doc(id).delete();toast("เลิกทำแล้ว")}:null);return}
   if(e.target.id==="planBtn"){const mk=mkey(today());e.target.disabled=true;
     for(const p of S.cfg.pockets.filter(p=>!["main","reserve"].includes(p.id)&&+p.monthly>0)) await addTx({type:"move",amount:+p.monthly,from:"main",to:p.id,date:dkey(today()),plan:mk});
     toast("แบ่งเงินเข้ากระเป๋าแล้ว");return}
@@ -1321,7 +1361,10 @@ function calEvents(y,m){
   for(const d of S.cfg.debts) for(const i of d.installments) if(i.m===mk&&d.dueDay){add(instDue(d,i).getDate(),{k:"debt",name:d.name.replace(/\s*\(.*$/,""),a:+i.a,via:d.onCard?cardName(d.onCard):d.via||"",done:keys.has(d.id+":"+i.m),key:d.onCard?null:d.id+":"+i.m,cat:"หนี้/ผ่อน",acct:acctOf(d.payFrom),date:dkey(instDue(d,i))})}
   for(const c of cardsOf()){
     if(+c.closeDay)add(dayIn(y,m,+c.closeDay).getDate(),{k:"cut",name:"ตัดรอบ "+c.name});
-    const st=cardState(c);if(st.has)for(const s of st.stmts)if(s.due.getFullYear()===y&&s.due.getMonth()===m&&s.left>0.5)add(s.due.getDate(),{k:"bill",name:"บิล "+c.name,a:s.left,cardId:c.id,full:st.stmts.filter(z=>z.due<=s.due&&z.left>0.5).reduce((q,z)=>q+z.left,0)});
+    const st=cardState(c),pd=nextPayday();if(st.has)for(const s of st.stmts)if(s.due.getFullYear()===y&&s.due.getMonth()===m&&s.left>0.5){
+      const nxCl=st.closeFor(new Date(s.close.getFullYear(),s.close.getMonth(),s.close.getDate()+1));
+      add(s.due.getDate(),{k:"bill",name:"บิล "+c.name,a:s.left,cardId:c.id,full:st.stmts.filter(z=>z.due<=s.due&&z.left>0.5).reduce((q,z)=>q+z.left,0),close:dkey(s.close),nextDue:dl(st.dueFor(nxCl)),inPd:s.due<pd});
+    }
   }
   for(const sm of [mk,`${m===11?y+1:y}-${pad(m===11?1:m+2)}`]){const d=salaryDate(sm);if(d.getFullYear()===y&&d.getMonth()===m&&S.cfg.salary?.amount)add(d.getDate(),{k:"inc",name:"เงินเดือน "+mLabel(sm),a:+S.cfg.salary.amount})}
   for(const t of S.tx)if(t.drinkMonth&&t.date?.startsWith(mk))add(+t.date.slice(8),{k:"debt",name:"ค่าน้ำ "+mLabel(t.drinkMonth),a:+t.amount,via:"จ่ายแล้ว",done:true});
@@ -1352,7 +1395,7 @@ function renderCal(){
   $("calDay").innerHTML=`<div class="daytot"><span class="small muted">${WDF[new Date(y,m,sd).getDay()]} ${sd} ${TH_M[m]}</span>${calOut(l)?`<span class="small">เงินออก <b class="num">${baht2(calOut(l))}</b></span>`:""}</div>`+(l.length?l.map(x=>{
     const ic=x.k==="sub"?subIcon(x.s,true):`<span class="ico lg" style="background:${x.k==="inc"?"#2F6FB8":x.k==="cut"?"var(--warn)":"var(--bad)"}">${x.k==="inc"?"฿":x.k==="cut"?"✂":"!"}</span>`;
     const tag=x.k==="sub"?(x.card?"ลงบัตร":"ตัดจาก"+x.via.replace(/^บัญชี\s*/," ")):x.k==="debt"&&x.via?x.via:x.k==="cut"?"รูดหลังวันนี้ไปบิลรอบหน้า":"";
-    return `<div class="item ${x.done?"done":""}">${ic}<div class="grow"><div class="t">${esc(x.name)}</div>${tag?`<div class="s">${esc(tag)}${x.done?" · จ่ายแล้ว":""}</div>`:""}</div>${x.a?`<span class="amt num" ${x.k==="inc"?'style="color:#2F6FB8"':""}>${x.k==="inc"?"+":""}${baht2(x.a)}</span>`:""}${calBtn(x)}</div>${x.k==="bill"&&S.payOpen==="cal:"+x.cardId?`<div class="item"><div class="grow"><div class="s">ยอดที่จ่าย · ใส่น้อยกว่าได้ ที่เหลือยกไปรอบหน้า</div><input id="payAmt" inputmode="decimal" autocomplete="off" value="${esc(S.payAmt??String(r2(x.full)))}" aria-label="ยอดที่จ่าย"></div><button class="paybtn" data-cardgo="${esc(x.cardId)}" data-full="${r2(x.full)}">ยืนยันจ่าย</button></div>`:""}`}).join(""):`<div class="small muted" style="padding:6px 0">ไม่มีรายการ</div>`);
+    return `<div class="item ${x.done?"done":""}">${ic}<div class="grow"><div class="t">${esc(x.name)}</div>${tag?`<div class="s">${esc(tag)}${x.done?" · จ่ายแล้ว":""}</div>`:""}</div>${x.a?`<span class="amt num" ${x.k==="inc"?'style="color:#2F6FB8"':""}>${x.k==="inc"?"+":""}${baht2(x.a)}</span>`:""}${calBtn(x)}</div>${x.k==="bill"&&S.payOpen==="cal:"+x.cardId?cardPayBox(x.cardId,x.full,x.nextDue,x.inPd,x.close):""}`}).join(""):`<div class="small muted" style="padding:6px 0">ไม่มีรายการ</div>`);
   $("calPrev").disabled=off<=-2;$("calNext").disabled=off>=3;
   $("calToday").hidden=off===0&&S.calSel.d===t.getDate();
 }
