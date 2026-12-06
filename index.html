@@ -371,6 +371,13 @@ button:active:not(:disabled){transform:scale(.97)}
 .theme-seg button{background:transparent;color:var(--muted);padding:6px 11px;font-size:13px;font-weight:600;border-radius:8px}
 .theme-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .slip .ghost.busy{opacity:.7;pointer-events:none}
+.fc-btn{align-self:flex-start;background:transparent;color:var(--ink);font-size:13px;font-weight:600;padding:4px 0 0;opacity:.82}
+.fc-det{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.fc-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fc-row span:first-child{min-width:0;overflow-wrap:anywhere}
+.fc-row.sub{color:var(--muted);padding-left:8px;font-size:13px}
+.fc-row.tot{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;font-weight:600}
+.fc-sep{height:1px;background:var(--line);margin:3px 0}
 @media (prefers-reduced-motion:no-preference){
   .panel,.hero,.forecast,.alert,.fold>summary{transition:box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
 }
@@ -739,11 +746,22 @@ function render(){
   const goal=+S.cfg.goalLeft||0,days=Math.max(1,Math.round((pd-t)/864e5)),perDay=(proj-goal)/days;
   const st=proj<0?"neg":perDay<100?"tight":"ok";
   const fc=$("forecast");fc.className="forecast "+st;
+  const unpaidItems=[...due.filter(x=>!x.paid).map(x=>({name:x.name,when:x.when,a:x.a})),...cardDue.map(x=>({name:"บิล "+x.card.name,when:x.when,a:x.a}))].sort((a,b)=>b.a-a.a);
+  const fcDet=S.fcDetail?`<div class="fc-det">
+    <div class="fc-row"><b>เงินที่มี</b><b class="num">${baht2(avail)}</b></div>
+    <div class="fc-row sub"><span>ใช้จ่ายทั่วไป (รวมเงินสด)</span><span class="num">${baht2(b.main||0)}</span></div>
+    ${Math.abs(b.reserve||0)>=0.5?`<div class="fc-row sub"><span>กันจ่ายหนี้</span><span class="num">${baht2(b.reserve||0)}</span></div>`:""}
+    <div class="fc-sep"></div>
+    <div class="fc-row"><b>หัก รอจ่ายก่อน ${dl(pd)} (${unpaidItems.length} รายการ)</b><b class="num" style="color:var(--bad)">-${baht2(unpaid)}</b></div>
+    ${unpaidItems.length?unpaidItems.map(x=>`<div class="fc-row sub"><span>${esc(x.name)} <span style="opacity:.75">(${esc(x.when)})</span></span><span class="num">-${baht2(x.a)}</span></div>`).join(""):`<div class="fc-row sub"><span>ไม่มีรายการค้าง</span><span class="num">฿0</span></div>`}
+    <div class="fc-row tot"><span>คงเหลือสุทธิ</span><span class="num" style="color:${proj<0?"var(--bad)":"var(--accent)"}">${baht2(proj)}</span></div>
+  </div>`:"";
   if(foldState().fc){fc.innerHTML=`<button type="button" class="foldh" data-hfold="fc"><span>ก่อนเงินเดือนเข้า ${dl(pd)} เหลือ <b class="num">${baht(proj)}</b>${perDay>0?" · วันละ "+baht(perDay):""}</span><span>▾</span></button>`}else{
   fc.innerHTML=`<div class="line1"><span class="small">เหลือก่อนเงินเดือนเข้า <b>${dl(pd)}</b> · อีก ${days} วัน</span><span style="display:flex;gap:6px;align-items:center"><span class="pill">${st==="neg"?"ไม่พอ":st==="tight"?"ตึง":"พอ"}</span><button type="button" class="foldh" data-hfold="fc" aria-label="ย่อ">▴</button></span></div>
   <div class="val num">${baht(proj)}</div>
   <div class="small">${perDay>0?`ใช้ได้วันละ <b class="num">${baht(perDay)}</b>`:proj>0?"ถึงเป้าแล้ว ไม่ควรใช้เพิ่ม":"เงินไม่พอจ่ายทุกอย่าง"}</div>
-  <div class="goalc"><span class="small muted">เป้า</span>${[0,500,1000,2000,3000].map(v=>`<button type="button" data-goal="${v}" aria-pressed="${v===goal}">${v?fmt(v):"ไม่ตั้ง"}</button>`).join("")}</div>`;}
+  <div class="goalc"><span class="small muted">เป้า</span>${[0,500,1000,2000,3000].map(v=>`<button type="button" data-goal="${v}" aria-pressed="${v===goal}">${v?fmt(v):"ไม่ตั้ง"}</button>`).join("")}</div>
+  <button type="button" class="fc-btn" data-fcdet="1">${S.fcDetail?"ซ่อนที่มาตัวเลข ▴":"ดูที่มาตัวเลข ▾"}</button>${fcDet}`;}
   renderCal();
 
   const rows=[...due,...cardDue.map(x=>({kind:"card",...x}))].sort((a,b)=>a.sort-b.sort);
@@ -1846,6 +1864,7 @@ $("dateChips").addEventListener("click",e=>{const b=e.target.closest("[data-dpic
   S.dOpen=false;$("date").value=b.dataset.dpick;renderDate()});
 $("date").addEventListener("change",()=>{if($("date").value){S.dOpen=false;renderDate()}});
 document.addEventListener("click",e=>{
+  if(e.target.closest("[data-fcdet]")){S.fcDetail=!S.fcDetail;render();return}
   const cm=e.target.closest("[data-cmore]");if(cm){S.cmore=S.cmore||{};S.cmore[cm.dataset.cmore]=!S.cmore[cm.dataset.cmore];render();return}
   const ts=e.target.closest("[data-tsec]");if(ts){S[ts.dataset.tsec]=!S[ts.dataset.tsec];renderTrips();renderWish();return}
 });
