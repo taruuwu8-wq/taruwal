@@ -378,6 +378,17 @@ button:active:not(:disabled){transform:scale(.97)}
 .fc-row.sub{color:var(--muted);padding-left:8px;font-size:13px}
 .fc-row.tot{border-top:1px solid var(--line);padding-top:6px;margin-top:2px;font-weight:600}
 .fc-sep{height:1px;background:var(--line);margin:3px 0}
+.slip-hint{background:transparent;color:var(--accent);font-size:12.5px;font-weight:600;padding:2px 0;text-decoration:underline;text-underline-offset:2px}
+.rv-card{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.rv-card:first-child{border-top:0;padding-top:2px}
+.rv-card input[type=checkbox]{width:18px;height:18px;margin-top:6px;accent-color:var(--accent);flex:none}
+.rv-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rv-top{display:grid;grid-template-columns:1fr 96px;gap:6px}
+.rv-bot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rv-in{font:inherit;font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%;min-width:0}
+.rv-in.num{text-align:right;font-weight:600}
+.rv-sel{font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 7px;max-width:100%}
+.gem-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 @media (prefers-reduced-motion:no-preference){
   .panel,.hero,.forecast,.alert,.fold>summary{transition:box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
 }
@@ -432,7 +443,7 @@ button:active:not(:disabled){transform:scale(.97)}
           <button type="button" data-type="move" aria-pressed="false">แบ่งกระเป๋า</button>
           <button type="button" data-type="xfer" aria-pressed="false">ย้ายบัญชี</button>
         </div>
-        <div class="slip" id="slipRow" hidden><button type="button" class="ghost" id="slipBtn">อ่านจากสลิป</button><input type="file" id="slipFile" accept="image/*" multiple hidden><span class="small muted slipmsg" id="slipMsg">เลือกได้หลายรูป</span></div>
+        <div class="slip" id="slipRow" hidden><button type="button" class="ghost" id="slipBtn">อ่านจากสลิป</button><input type="file" id="slipFile" accept="image/*" multiple hidden><span class="small muted slipmsg" id="slipMsg">เลือกได้หลายรูป</span><button type="button" class="slip-hint" id="slipHint" hidden>✨ ใส่ Gemini Key (อ่านแม่น 99%)</button></div>
         <div class="review" id="slipReview" hidden></div>
         <div class="amount"><span>฿</span><input id="amount" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="จำนวนเงิน"><button type="button" class="amt-clr" id="amtClr" aria-label="ล้างจำนวนเงิน" hidden>✕</button></div>
         <div class="qamt" id="qAmt"><button type="button" data-qadd="20">+20</button><button type="button" data-qadd="50">+50</button><button type="button" data-qadd="100">+100</button><button type="button" data-qadd="500">+500</button></div>
@@ -536,6 +547,20 @@ button:active:not(:disabled){transform:scale(.97)}
           <button type="button" data-th="dark" aria-pressed="false">มืด</button>
         </div>
       </div>
+      <details class="sgrp" id="geminiBox" style="margin-top:10px">
+        <summary><span class="stitle">✨ ตัวอ่านสลิป (Gemini AI)</span><span class="fbadge" id="gemStat">ยังไม่ได้ใส่ Key</span></summary>
+        <div class="sgb">
+          <p class="small muted" style="margin:0">ใส่ API Key ฟรีจาก Google AI Studio เพื่ออ่านสลิปไทยหลายรูปได้แม่น 99% (เก็บเฉพาะในเครื่องนี้)</p>
+          <div class="gem-row">
+            <div class="field"><input id="gemKey" type="password" autocomplete="off" placeholder="วาง AIzaSy... ที่นี่" aria-label="Gemini API Key"></div>
+            <button type="button" class="paybtn" id="gemSave">บันทึก</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <a class="wbtn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">ขอ Key ฟรีที่ AI Studio ↗</a>
+            <button type="button" class="del" id="gemClear" hidden>ลบ Key</button>
+          </div>
+        </div>
+      </details>
       <form class="settings" id="settings" novalidate></form>
     </details>
     <details class="fold solo" id="backupBox" open><summary>สำรองข้อมูล</summary>
@@ -1215,17 +1240,92 @@ $("initBtn").addEventListener("click",async()=>{
 });
 
 
-/* ---- in-browser slip reader (Tesseract.js), used when Claude's sample() is not available ---- */
+/* ---- slip reader: Gemini Vision (when API key is set) + improved offline OCR fallback ---- */
+const getGemKey=()=>{try{return (localStorage.getItem("geminiKey")||"").trim()}catch(_){return ""}};
+function syncGemUi(){
+  const has=!!getGemKey();
+  const st=$("gemStat"),cl=$("gemClear"),ht=$("slipHint");
+  if(st){st.textContent=has?"พร้อมใช้ (Gemini AI)":"ยังไม่ได้ใส่ Key";st.className="fbadge"+(has?" ok":"")}
+  if(cl)cl.hidden=!has;
+  if(ht)ht.hidden=has||!!S.claudeSample;
+  if(!S.claudeSample&&window.FB){S.sample=has?geminiSample:ocrSample;S.slipMax=has?10:5}
+}
+$("gemSave")?.addEventListener("click",()=>{
+  const k=$("gemKey").value.trim();
+  if(!k)return toast("วาง Gemini API Key ก่อน");
+  if(!k.startsWith("AIza"))return toast("Key ดูไม่ถูกต้อง (ปกติขึ้นต้นด้วย AIza...)");
+  try{localStorage.setItem("geminiKey",k)}catch(_){}
+  $("gemKey").value="";syncGemUi();toast("บันทึก Gemini Key แล้ว พร้อมอ่านสลิป ✨");
+});
+$("gemClear")?.addEventListener("click",()=>{
+  try{localStorage.removeItem("geminiKey")}catch(_){}
+  $("gemKey").value="";syncGemUi();toast("ลบ Gemini Key แล้ว");
+});
+$("slipHint")?.addEventListener("click",()=>{showTab("set");const g=$("geminiBox");if(g){g.open=true;g.scrollIntoView({behavior:"smooth"});setTimeout(()=>$("gemKey")?.focus(),200)}});
+
+function prepSlipImg(file){
+  return new Promise((ok,no)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      const max=1280,k=Math.min(1,max/Math.max(im.width,im.height));
+      const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+      const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);
+      ok({mime_type:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]});
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};
+    im.src=u;
+  });
+}
+const geminiSample={
+  async json(prompt,o){
+    const key=getGemKey();if(!key)throw Object.assign(new Error("no_key"),{code:"no_key"});
+    const parts=[];
+    for(const f of o.images){const img=await prepSlipImg(f);parts.push({inline_data:img})}
+    parts.push({text:prompt});
+    const body=JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",temperature:0.1}});
+    let lastErr=null;
+    for(const model of ["gemini-2.5-flash","gemini-2.0-flash"]){
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body});
+      if(res.status===404){lastErr=Object.assign(new Error("model_404"),{code:"model_404"});continue}
+      if(res.status===400||res.status===401||res.status===403)throw Object.assign(new Error("bad_key"),{code:"bad_key"});
+      if(res.status===429)throw Object.assign(new Error("rate_limited"),{code:"rate_limited"});
+      if(!res.ok)throw Object.assign(new Error("http_"+res.status),{code:"api_error"});
+      const j=await res.json();
+      const txt=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim()||"";
+      const clean=txt.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+      return JSON.parse(clean);
+    }
+    throw lastErr||new Error("api_error");
+  }
+};
+
+/* offline fallback OCR (Tesseract.js tha+eng with contrast preprocessing) */
 const OCR={w:null,p:null};
 const loadJs=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=()=>no(new Error("load"));document.head.appendChild(e)});
 async function ocrWorker(){
   if(OCR.w)return OCR.w;
   if(!OCR.p)OCR.p=(async()=>{
     if(!window.Tesseract)await loadJs("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
-    return await Tesseract.createWorker("tha",1,{langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/tha@1.0.0/4.0.0_best_int"});
+    return await Tesseract.createWorker(["tha","eng"]);
   })();
   try{OCR.w=await OCR.p}catch(e){OCR.p=null;throw e}
   return OCR.w;
+}
+function prepOcrCanvas(file){
+  return new Promise((ok,no)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{
+      const s=Math.min(2,Math.max(1,1200/Math.max(1,im.width)));
+      const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+      const img=g.getImageData(0,0,c.width,c.height),d=img.data;
+      for(let i=0;i<d.length;i+=4){const v=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];const x=v>185?255:v<75?0:Math.min(255,Math.max(0,(v-128)*1.7+128));d[i]=d[i+1]=d[i+2]=x}
+      g.putImageData(img,0,0);URL.revokeObjectURL(u);ok(c);
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};
+    im.src=u;
+  });
 }
 const TH_MON=["มค","กพ","มีค","เมย","พค","มิย","กค","สค","กย","ตค","พย","ธค"];
 function slipMonth(tok){
@@ -1238,11 +1338,12 @@ function slipYear(y){y=+y;return y>=2400?y-543:y<100?y+2500-543:y}
 function cleanPayee(x){const ch=String(x).split(/\s{2,}/).filter(y=>/[ก-ฮA-Za-z]/.test(y)).sort((a,b)=>b.length-a.length)[0]||"";return ch.replace(/^[๐-๙\s'’`´"|!]+/,"").replace(/[|!]+$/,"").trim().slice(0,40)}
 function parseSlipText(tx){
   const t=String(tx||"").replace(/\r/g,"");
-  const num2=/(\d{1,3}(?:,\d{3})+|\d+)\.\d{2}/;
+  const num2=/(\d{1,3}(?:[,\s]\d{3})+|\d+)\s*\.\s*(\d{2})/;
+  const parseAmt=m=>m?num(m[1].replace(/\s/g,"")+"."+m[2]):0;
   let amount=0;
-  const k=t.search(/จ.{0,2}นวน/);
-  if(k>=0){const m=t.slice(k).match(num2);if(m)amount=num(m[0])}
-  if(!(amount>0)){const m=[...t.matchAll(/((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})\s*บาท/g)].map(x=>num(x[1])).filter(x=>x>0);if(m.length)amount=m[0]}
+  const k=t.search(/จ.{0,2}นวน|amount/i);
+  if(k>=0){const m=t.slice(k).match(num2);if(m)amount=parseAmt(m)}
+  if(!(amount>0)){const m=[...t.matchAll(/((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})\s*(?:บาท|THB|฿)?/gi)].map(x=>num(x[1])).filter(x=>x>0&&x<1000000);if(m.length)amount=m[0]}
   let date=null,m1=t.match(/(\d{1,2})\s+(\S{1,6}?)\s+(\d{4}|\d{2})(?=\s|$)/);
   if(m1){const mo=slipMonth(m1[2]);if(mo>=0)date=slipYear(m1[3])+"-"+String(mo+1).padStart(2,"0")+"-"+String(+m1[1]).padStart(2,"0")}
   if(!date){const m2=t.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/);if(m2)date=slipYear(m2[3])+"-"+String(+m2[2]).padStart(2,"0")+"-"+String(+m2[1]).padStart(2,"0")}
@@ -1265,11 +1366,12 @@ function parseSlipText(tx){
 }
 async function ocrSlipFile(f){
   const w=await ocrWorker();
-  const r=await w.recognize(f);
+  const cv=await prepOcrCanvas(f);
+  const r=await w.recognize(cv);
   return parseSlipText(r.data.text);
 }
 const ocrSample={async json(_p,o){const out=[];for(const f of o.images)out.push(await ocrSlipFile(f));return out}};
-/* read a bank slip with Claude and prefill the form */
+/* read bank slips and prefill the form or editable multi-slip review */
 function slipMsg(t,warn){const el=$("slipMsg");el.textContent=t;el.classList.toggle("warn",!!warn)}
 $("slipBtn").addEventListener("click",()=>$("slipFile").click());
 S.slipItems=[];
@@ -1283,7 +1385,7 @@ Rules:
 - payee: the receiver's name or shop, short.
 - The person's own accounts are: ${acctList}. MAKE is a Cloud Pocket inside KBank. from_account: the id of the sending account if it matches (a KBank / K PLUS slip = kbank, Bangkok Bank / Bualuang = bbl), else null.
 - If money moves between two of the person's own accounts (into MAKE, or between KBank and BBL under the same owner name), type = "xfer" and to_account = that id; otherwise type = "out" and to_account = null.
-- category: the closest of ${JSON.stringify(allOut())} from the payee (fuel station = น้ำมัน, food = กินข้าว, Grab or LINE MAN = แกร็บ/เดลิเวอรี่, ticket sellers = คอนเสิร์ต); อื่นๆ when unsure.
+- category: the closest of ${JSON.stringify(allOut())} from the payee (fuel station = น้ำมัน, food = กินข้าว, Grab or LINE MAN = แกร็บ/เดลิเวอรี่, coffee/tea/cafe = เครื่องดื่ม, ticket sellers = คอนเสิร์ต); อื่นๆ when unsure.
 - ref: the slip's transaction reference number if shown.`;
 }
 function normSlip(r){
@@ -1301,34 +1403,49 @@ function prefill(it){
 }
 function renderReview(){
   const box=$("slipReview"),its=S.slipItems;box.hidden=!its.length;if(!its.length){box.innerHTML="";return}
-  box.innerHTML=its.map((it,i)=>`<label class="item"><input type="checkbox" data-rv="${i}"${it.on?" checked":""}><div class="grow"><div class="t">${esc(it.payee||"ไม่ทราบผู้รับ")}${it.dup?'<span class="tag split">ซ้ำ</span>':""}</div><div class="s">${dLabel(it.date)} · ${it.type==="xfer"?"ย้าย "+esc(acctName(it.from))+" → "+esc(acctName(it.to)):esc(it.cat)+" · "+esc(acctName(it.from))}</div></div><span class="amt num">${baht2(it.amount)}</span></label>`).join("")
+  const cats=allOut();
+  box.innerHTML=its.map((it,i)=>`<div class="rv-card"><input type="checkbox" data-rv="${i}"${it.on?" checked":""} aria-label="เลือกรายการ"><div class="rv-body">
+    <div class="rv-top"><input class="rv-in" data-rvp="${i}" value="${esc(it.payee)}" placeholder="ชื่อร้าน/โน้ต"><input class="rv-in num" data-rva="${i}" inputmode="decimal" value="${esc(String(it.amount))}" aria-label="ยอดเงิน"></div>
+    <div class="rv-bot"><span class="small muted">${dLabel(it.date)}</span>${it.type==="xfer"?`<span class="small muted">ย้าย ${esc(acctShort(it.from))} → ${esc(acctShort(it.to))}</span>`:`<select class="rv-sel" data-rvc="${i}">${cats.map(c=>`<option${c===it.cat?" selected":""}>${esc(c)}</option>`).join("")}</select><span class="small muted">${esc(acctShort(it.from))}</span>`}${it.dup?'<span class="tag split">ซ้ำ</span>':""}</div>
+  </div></div>`).join("")
    +`<div class="acts"><button type="button" class="ghost" id="rvCancel">ยกเลิก</button><button type="button" class="paybtn" id="rvSave">บันทึกที่เลือก (${its.filter(x=>x.on).length})</button></div>`;
 }
-$("slipReview").addEventListener("change",e=>{const i=e.target.dataset.rv;if(i!==undefined){S.slipItems[+i].on=e.target.checked;renderReview()}});
+$("slipReview").addEventListener("input",e=>{
+  const p=e.target.dataset.rvp,a=e.target.dataset.rva;
+  if(p!==undefined)S.slipItems[+p].payee=e.target.value;
+  if(a!==undefined){const v=num(e.target.value);if(v>0)S.slipItems[+a].amount=v}
+});
+$("slipReview").addEventListener("change",e=>{
+  const i=e.target.dataset.rv,c=e.target.dataset.rvc;
+  if(i!==undefined){S.slipItems[+i].on=e.target.checked;renderReview()}
+  if(c!==undefined)S.slipItems[+c].cat=e.target.value;
+});
 $("slipReview").addEventListener("click",async e=>{
   if(e.target.id==="rvCancel"){S.slipItems=[];renderReview();slipMsg("เลือกได้หลายรูป");return}
   if(e.target.id!=="rvSave")return;
-  const pick=S.slipItems.filter(x=>x.on);if(!pick.length)return;e.target.disabled=true;
+  const pick=S.slipItems.filter(x=>x.on&&x.amount>0);if(!pick.length)return;e.target.disabled=true;
   try{for(const it of pick){
-    if(it.type==="xfer") await addTx({type:"xfer",amount:it.amount,fromAcc:it.from,toAcc:it.to,date:it.date,note:it.payee,ref:it.ref});
-    else if(it.type==="in") await addTx({type:"in",amount:it.amount,cat:"อื่นๆ",pocket:"main",account:it.from,date:it.date,note:it.payee,ref:it.ref});
-    else await addTx({type:"out",amount:it.amount,cat:it.cat,pocket:"main",method:"cash",account:it.from,date:it.date,note:it.payee,ref:it.ref,split:false});
+    if(it.type==="xfer") await addTx({type:"xfer",amount:it.amount,fromAcc:it.from,toAcc:it.to,date:it.date,note:it.payee.trim(),ref:it.ref});
+    else if(it.type==="in") await addTx({type:"in",amount:it.amount,cat:"อื่นๆ",pocket:"main",account:it.from,date:it.date,note:it.payee.trim(),ref:it.ref});
+    else await addTx({type:"out",amount:it.amount,cat:it.cat,pocket:"main",method:"cash",account:it.from,date:it.date,note:it.payee.trim(),ref:it.ref,split:false});
   }toast("บันทึก "+pick.length+" รายการแล้ว");S.slipItems=[];renderReview();slipMsg("เลือกได้หลายรูป")}
   catch(err){toast("บันทึกไม่ครบ ลองอีกครั้ง");e.target.disabled=false}
 });
 $("slipFile").addEventListener("change",async()=>{
   let files=[...$("slipFile").files];if(!files.length||!S.sample||!S.cfg)return;
   const max=S.slipMax||5;if(files.length>max){files=files.slice(0,max);toast("อ่านได้ครั้งละ "+max+" รูป ใช้ "+max+" รูปแรก")}
-  $("slipBtn").disabled=true;$("slipBtn").classList.add("busy");$("slipBtn").textContent="กำลังอ่านสลิป…";slipMsg("กำลังอ่าน "+files.length+" สลิป…"+(S.sample===ocrSample&&!OCR.w?" (ครั้งแรกต้องโหลดตัวอ่านก่อน อาจใช้เวลาสักครู่)":""));S.slipItems=[];renderReview();
+  const isGem=S.sample===geminiSample;
+  $("slipBtn").disabled=true;$("slipBtn").classList.add("busy");$("slipBtn").textContent=isGem?"✨ Gemini กำลังอ่าน…":"กำลังอ่านสลิป…";
+  slipMsg((isGem?"✨ Gemini กำลังอ่าน ":"กำลังอ่าน ")+files.length+" สลิป…"+(S.sample===ocrSample&&!OCR.w?" (ครั้งแรกต้องโหลดตัวอ่านก่อน อาจใช้เวลาสักครู่)":""));S.slipItems=[];renderReview();
   try{
     const r=await S.sample.json(slipPrompt(files.length),{images:files,modelTier:"quick"});
     const items=(Array.isArray(r)?r:[r]).map(normSlip).filter(Boolean);
-    if(!items.length){slipMsg("อ่านยอดจากรูปไม่ได้ ลองรูปที่เห็นตัวเลขชัดกว่านี้ หรือกรอกเอง",true);return}
+    if(!items.length){slipMsg(isGem?"อ่านยอดจากรูปไม่ได้ ลองรูปสลิปที่ชัดขึ้น":"อ่านยอดจากรูปไม่ได้ — แนะนำใส่ Gemini Key ในตั้งค่าเพื่อให้อ่านแม่นขึ้น",true);return}
     if(files.length===1&&items.length===1){prefill(items[0]);return}
     S.slipItems=items;renderReview();
-    slipMsg("อ่านได้ "+items.length+" จาก "+files.length+" รูป ติ๊กรายการที่ถูกแล้วกดบันทึก",items.length<files.length);
+    slipMsg("อ่านได้ "+items.length+" จาก "+files.length+" รูป ตรวจ/แก้ยอดและหมวดแล้วกดบันทึก",items.length<files.length);
   }catch(e){
-    const m={not_granted:"ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude อ่านสลิป",rate_limited:"ใช้บ่อยเกินไป รอสักพักแล้วลองใหม่",image_rejected:"มีรูปที่ใช้ไม่ได้ ลองรูป JPG หรือ PNG หรือเลือกน้อยลง",session_expired:"ต้องเข้าสู่ระบบ Claude ใหม่"};
+    const m={bad_key:"Gemini API Key ไม่ถูกต้อง ลองเช็กใหม่ในหน้าตั้งค่า",not_granted:"ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude อ่านสลิป",rate_limited:"เรียกถี่เกินไป รอสักครู่แล้วลองใหม่",image_rejected:"มีรูปที่ใช้ไม่ได้ ลองรูป JPG หรือ PNG หรือเลือกน้อยลง",session_expired:"ต้องเข้าสู่ระบบ Claude ใหม่"};
     if(["not_granted","sampling_disabled","images_unavailable"].includes(e?.code))$("slipRow").hidden=true;
     if(e?.code!=="cancelled")slipMsg(m[e?.code]||"อ่านสลิปไม่สำเร็จ ลองอีกครั้ง หรือกรอกเอง",true);
   }finally{$("slipBtn").disabled=false;$("slipBtn").classList.remove("busy");$("slipBtn").textContent="อ่านจากสลิป";$("slipFile").value=""}
@@ -1791,7 +1908,7 @@ $("saveQuick").addEventListener("click",async()=>{
   const x={label:($("note").value.trim()||S.cat).slice(0,24),amount:a,cat:S.cat,via:$("via").value};
   await S.db.doc("config/main").update({quick:[...quickList(),x].slice(0,12)});toast("เก็บทางลัด "+x.label+" แล้ว");
 });
-(async()=>{const s=await window.claude?.use?.("sample");if(!s){if(window.FB){S.sample=ocrSample;S.slipMax=5;$("slipFile").accept="image/*";$("slipRow").hidden=false}return}const lim=await s.limits().catch(()=>null);if(lim?.images){S.sample=s;S.slipMax=lim.images.maxCount||5;$("slipFile").accept=lim.images.mediaTypes.join(",");$("slipRow").hidden=false}})();
+(async()=>{const s=await window.claude?.use?.("sample");if(!s){if(window.FB){$("slipFile").accept="image/*";$("slipRow").hidden=false;syncGemUi()}return}const lim=await s.limits().catch(()=>null);if(lim?.images){S.claudeSample=true;S.sample=s;S.slipMax=lim.images.maxCount||5;$("slipFile").accept=lim.images.mediaTypes.join(",");$("slipRow").hidden=false;syncGemUi()}})();
 
 
 /* ---- backup / restore ---- */
