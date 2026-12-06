@@ -307,9 +307,82 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
 .tsec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .tsec>.dmini{color:var(--ink);font-weight:600;font-size:15px}
 .paidn{font-size:13px;color:var(--muted);padding-top:8px}
+/* ux v3 */
+button{-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .15s ease,border-color .15s ease,opacity .15s ease}
+button:active:not(:disabled){transform:scale(.97)}
+.top{align-items:center;gap:8px}
+.top-l{display:flex;align-items:baseline;gap:8px;min-width:0}
+.top-r{display:flex;align-items:center;gap:6px;flex:none}
+.ibtn{width:36px;height:36px;border-radius:11px;background:var(--surface);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;padding:0;box-shadow:var(--shadow)}
+.ibtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ibtn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+:root[data-hide="1"] .num,:root[data-hide="1"] .amt,:root[data-hide="1"] #mainBal,:root[data-hide="1"] .stm b,:root[data-hide="1"] .dsum b{filter:blur(7px);user-select:none}
+.num,.amt,#mainBal,.stm b,.dsum b{transition:filter .2s ease}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-36px;top:-44px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hero-stat{background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;text-align:right;font-size:12.5px;line-height:1.35;flex:none}
+.hero-stat b{display:block;font-size:14.5px;font-weight:600}
+.haccts-hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.82;margin-bottom:4px}
+.hacct{padding:6px 11px;position:relative;border:1px solid transparent}
+.hacct[aria-expanded="true"]{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.75)}
+.hacct span{display:flex;align-items:center;gap:4px}
+.hacct .he{font-size:11px;opacity:.72}
+.calh-mid{display:flex;align-items:center;gap:8px}
+.caltdy{background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:99px}
+.cd{gap:1px}
+.cd.sel{box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--sunk))}
+.cd.sel.h3,.cd.sel.h4{box-shadow:inset 0 0 0 2.5px var(--warn)}
+.amount{position:relative}
+.amt-clr{background:var(--sunk);color:var(--muted);width:28px;height:28px;border-radius:99px;display:grid;place-items:center;font-size:13px;flex:none}
+.qamt{display:flex;gap:6px;flex-wrap:wrap;margin-top:-4px}
+.qamt button{background:var(--sunk);color:var(--muted);padding:5px 10px;font-size:13px;font-weight:600;border-radius:99px;border:1px solid transparent}
+.qamt button:hover{border-color:var(--line);color:var(--ink)}
+.hist-ctrl{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.hist-q{position:relative;display:flex;align-items:center}
+.hist-q input{font:inherit;font-size:14px;background:var(--sunk);color:var(--ink);border:1px solid transparent;border-radius:10px;padding:8px 34px 8px 12px;width:100%}
+.hist-q input:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.hist-q .qclr{position:absolute;right:6px;background:transparent;color:var(--muted);width:26px;height:26px;border-radius:99px;font-size:13px;display:grid;place-items:center}
+.hist-f{display:flex;gap:6px;flex-wrap:wrap}
+.hist-f button{background:var(--sunk);color:var(--muted);padding:5px 11px;font-size:13px;font-weight:500;border-radius:99px;border:1px solid transparent}
+.hist-f button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.sec-lbl{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.03em;padding:4px 2px 0;margin-bottom:-8px}
+.fold>summary{gap:8px}
+.fold>summary .stitle{flex:1;min-width:0}
+.fbadge{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--sunk);padding:2px 9px;border-radius:99px;white-space:nowrap}
+.fbadge.warn{background:var(--warn-soft);color:var(--warn)}
+.fbadge.bad{background:var(--bad-soft);color:var(--bad)}
+.fbadge.ok{background:var(--accent-soft);color:var(--accent)}
+#f-ball .panel{display:flex;flex-direction:column;gap:12px}
+.planseg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;box-shadow:var(--shadow)}
+.planseg button{background:transparent;color:var(--muted);padding:9px 8px;font-weight:600;font-size:14.5px;border-radius:10px}
+.planseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.wbtn{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;font-size:13px;border-radius:10px;background:var(--sunk);color:var(--ink);text-decoration:none;font-weight:500}
+.wact button{padding:7px 11px;min-height:34px}
+.del{padding:6px 10px;min-height:34px;border-radius:8px}
+.x{padding:7px 10px;min-height:36px}
+.paybtn{padding:7px 12px;min-height:34px}
+.toast{display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.toast .tundo{background:var(--accent);color:var(--accent-ink);padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.savebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));width:min(528px,calc(100vw - 24px));background:var(--surface);border:1.5px solid var(--accent);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);z-index:18}
+.savebar .primary{padding:8px 16px;font-size:14.5px;white-space:nowrap}
+.theme-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 0 4px}
+.theme-seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:3px}
+.theme-seg button{background:transparent;color:var(--muted);padding:6px 11px;font-size:13px;font-weight:600;border-radius:8px}
+.theme-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.slip .ghost.busy{opacity:.7;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .panel,.hero,.forecast,.alert,.fold>summary{transition:box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
+}
 </style>
 <div class="wrap">
-  <div class="top"><h1>Wallet</h1><span class="muted small" id="today"></span></div>
+  <div class="top">
+    <div class="top-l"><h1>Wallet</h1><span class="muted small" id="today"></span></div>
+    <div class="top-r">
+      <button type="button" class="ibtn" id="hideBtn" aria-label="ซ่อน/แสดงยอดเงิน" aria-pressed="false" title="ซ่อน/แสดงยอดเงิน"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button type="button" class="ibtn" id="themeBtn" aria-label="สลับธีม" title="สลับธีม"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </div>
   <div class="status" id="status" hidden></div>
 
   <div id="setup" class="panel empty" hidden>
@@ -320,8 +393,14 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
   <div id="app" class="app" hidden>
     <div class="alerts" id="alerts" hidden></div>
     <div class="hero">
-      <div><div class="lab">งบใช้จ่ายทั่วไป</div><div class="big num" id="mainBal">–</div></div>
-      <div class="haccts" id="accts"></div>
+      <div class="hero-top">
+        <div><div class="lab">งบใช้จ่ายทั่วไป</div><div class="big num" id="mainBal">–</div></div>
+        <div class="hero-stat" id="monthStat" hidden><span>เดือนนี้ใช้ไป</span><b class="num" id="monthOut">–</b></div>
+      </div>
+      <div id="acctsWrap" hidden>
+        <div class="haccts-hd"><span>ยอดแต่ละบัญชี</span><span>แตะเพื่อปรับยอด ✎</span></div>
+        <div class="haccts" id="accts"></div>
+      </div>
     </div>
     <div class="panel adjbox" id="adjBox" hidden></div>
 
@@ -329,7 +408,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
 
     <section id="calSec">
       <div class="panel cal">
-        <div class="calh"><button type="button" class="ghost" id="calPrev" aria-label="เดือนก่อน">‹</button><b id="calTitle"></b><button type="button" class="ghost" id="calNext" aria-label="เดือนถัดไป">›</button></div>
+        <div class="calh"><button type="button" class="ghost" id="calPrev" aria-label="เดือนก่อน">‹</button><div class="calh-mid"><b id="calTitle"></b><button type="button" class="caltdy" id="calToday" hidden>วันนี้</button></div><button type="button" class="ghost" id="calNext" aria-label="เดือนถัดไป">›</button></div>
         <div class="calg" id="calGrid"></div>
         <div class="calleg"><span><i class="dt inc"></i>เงินเดือนเข้า</span><span><i class="dt cut"></i>ตัดรอบบัตร</span><span><i class="dt due"></i>ครบจ่าย</span><span>เข้ม = จ่ายเยอะ</span></div>
         <div class="list" id="calDay"></div>
@@ -348,7 +427,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
         </div>
         <div class="slip" id="slipRow" hidden><button type="button" class="ghost" id="slipBtn">อ่านจากสลิป</button><input type="file" id="slipFile" accept="image/*" multiple hidden><span class="small muted slipmsg" id="slipMsg">เลือกได้หลายรูป</span></div>
         <div class="review" id="slipReview" hidden></div>
-        <div class="amount"><span>฿</span><input id="amount" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="จำนวนเงิน"></div>
+        <div class="amount"><span>฿</span><input id="amount" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="จำนวนเงิน"><button type="button" class="amt-clr" id="amtClr" aria-label="ล้างจำนวนเงิน" hidden>✕</button></div>
+        <div class="qamt" id="qAmt"><button type="button" data-qadd="20">+20</button><button type="button" data-qadd="50">+50</button><button type="button" data-qadd="100">+100</button><button type="button" data-qadd="500">+500</button></div>
         <div class="chips" id="cats"></div>
         <div class="fgrid">
           <div class="field" id="viaField" style="grid-column:1/-1"><label for="via" id="viaLabel">จ่ายด้วย</label><select id="via" hidden></select><div class="chips" id="viaChips"></div></div>
@@ -371,12 +451,13 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
       <div class="panel list" id="dueList"></div>
     </section>
 
+    <div class="sec-lbl" id="moneyDailyLbl">กิจวัตรประจำวัน</div>
     <section id="drinkSec">
       <h2>ค่าน้ำ</h2>
       <div class="panel drink" id="drink"></div>
       <input type="file" id="drinkImport" accept=".json,application/json" hidden>
     </section>
-    <details class="fold" id="f-ball"><summary>เตะบอล</summary>
+    <details class="fold" id="f-ball"><summary><span class="stitle">เตะบอล</span><span class="fbadge" id="bdg-ball" hidden></span></summary>
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center"><button type="button" class="ghost" id="ballPrev" aria-label="อาทิตย์ก่อน">‹</button><span class="small muted" id="ballWk"></span><button type="button" class="ghost" id="ballNext" aria-label="อาทิตย์ถัดไป">›</button></div>
         <div class="wk" id="ballDays" style="grid-template-columns:repeat(4,1fr)"></div>
@@ -388,25 +469,32 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
         <div class="list" id="ballList"></div>
       </div>
     </details>
-    <details class="fold" id="f-cards"><summary>บัตรและหนี้ผ่อน</summary>
+    <details class="fold" id="f-hh"><summary><span class="stitle">ของใช้ในบ้าน</span><span class="fbadge" id="bdg-hh" hidden></span></summary>
+      <div class="panel list" id="hh"></div>
+    </details>
+
+    <div class="sec-lbl" id="moneyFinLbl">การเงินและออม</div>
+    <details class="fold" id="f-cards"><summary><span class="stitle">บัตรและหนี้ผ่อน</span><span class="fbadge" id="bdg-cards" hidden></span></summary>
       <div class="panel" id="cards"></div>
       <div class="panel" id="debts" style="margin-top:10px"></div>
     </details>
 
-    <details class="fold" id="f-subs"><summary>รายจ่ายรายเดือน</summary>
+    <details class="fold" id="f-subs"><summary><span class="stitle">รายจ่ายรายเดือน</span><span class="fbadge" id="bdg-subs" hidden></span></summary>
       <div class="panel list" id="subs"></div>
     </details>
 
-    <details class="fold" id="f-cats"><summary id="catTitle">เดือนนี้ใช้ไปกับอะไร</summary>
+    <details class="fold" id="f-cats"><summary><span class="stitle" id="catTitle">เดือนนี้ใช้ไปกับอะไร</span><span class="fbadge" id="bdg-cats" hidden></span></summary>
       <div class="panel" id="cats2"></div>
     </details>
-    <details class="fold" id="f-hh"><summary>ของใช้ในบ้าน</summary>
-      <div class="panel list" id="hh"></div>
-    </details>
-    <details class="fold" id="f-pockets"><summary>กระเป๋าเงิน</summary>
+    <details class="fold" id="f-pockets"><summary><span class="stitle">กระเป๋าเงิน</span><span class="fbadge" id="bdg-pockets" hidden></span></summary>
       <div class="pgrid" id="pockets"></div>
       <div class="panel plan" id="planBox"></div>
     </details>
+
+    <div class="planseg" id="planSeg" role="tablist" aria-label="แผน">
+      <button type="button" data-pview="trips" aria-pressed="true">✈️ ทริป</button>
+      <button type="button" data-pview="wish" aria-pressed="false">🎁 อยากได้</button>
+    </div>
 
     <details class="fold solo" id="f-wish" open><summary>อยากได้</summary>
       <div class="panel" id="wish"></div>
@@ -416,16 +504,31 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
       <div class="panel" id="trips"></div>
     </details>
 
-
-
-
-
-    <details class="fold" id="f-hist"><summary>รายการล่าสุด</summary>
-      <div class="panel list" id="history"></div>
+    <details class="fold" id="f-hist"><summary><span class="stitle">รายการล่าสุด</span><span class="fbadge" id="bdg-hist" hidden></span></summary>
+      <div class="panel">
+        <div class="hist-ctrl" id="histCtrl">
+          <div class="hist-q"><input id="histQ" type="search" placeholder="ค้นหาโน้ต, หมวด..." autocomplete="off" aria-label="ค้นหารายการ"><button type="button" class="qclr" id="histQClr" aria-label="ล้างคำค้น" hidden>✕</button></div>
+          <div class="hist-f" id="histF" role="group" aria-label="กรองประเภท">
+            <button type="button" data-hf="all" aria-pressed="true">ทั้งหมด</button>
+            <button type="button" data-hf="out" aria-pressed="false">รายจ่าย</button>
+            <button type="button" data-hf="in" aria-pressed="false">รายรับ</button>
+            <button type="button" data-hf="other" aria-pressed="false">ย้าย/อื่นๆ</button>
+          </div>
+        </div>
+        <div class="list" id="history"></div>
+      </div>
     </details>
 
     <details class="panel solo" id="settingsBox">
       <summary>ตั้งค่า</summary>
+      <div class="theme-row">
+        <span class="small muted">ธีมหน้าจอ</span>
+        <div class="theme-seg" id="themeSeg" role="group" aria-label="ธีมหน้าจอ">
+          <button type="button" data-th="auto" aria-pressed="true">อัตโนมัติ</button>
+          <button type="button" data-th="light" aria-pressed="false">สว่าง</button>
+          <button type="button" data-th="dark" aria-pressed="false">มืด</button>
+        </div>
+      </div>
       <form class="settings" id="settings" novalidate></form>
     </details>
     <details class="fold solo" id="backupBox" open><summary>สำรองข้อมูล</summary>
@@ -441,11 +544,15 @@ details summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px
     </details>
   </div>
 </div>
+<div class="savebar" id="saveBar" hidden>
+  <span class="small"><b>มีการแก้ไขที่ยังไม่บันทึก</b></span>
+  <button type="button" class="primary" id="saveBarBtn">บันทึกการตั้งค่า</button>
+</div>
 <nav class="tabs" id="tabs" aria-label="เมนู">
   <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>หน้าหลัก</button>
   <button data-tab="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></svg>จด</button>
   <button data-tab="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.500"/><path d="M3 10h18M16 14.500h2"/></svg>บัญชี</button>
-  <button data-tab="plan"><svg viewBox="0 0 24 24"><path d="M3 15 21 8l-3 9-5-2-2 4-1-5z"/></svg>ทริป</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24"><path d="M3 15 21 8l-3 9-5-2-2 4-1-5z"/></svg>แผน</button>
   <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>ตั้งค่า</button>
 </nav>
 <div class="toast" id="toast" hidden></div>
@@ -498,7 +605,7 @@ const parseD=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
 const dayIn=(y,m,day)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(day,last))};
 const num=v=>{const n=parseFloat(String(v??"").replace(/[,\s฿]/g,""));return isFinite(n)?n:0};
 const r2=n=>Math.round(n*100)/100;
-function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
+function toast(t,onUndo){const el=$("toast");el.innerHTML=`<span>${esc(t)}</span>`+(onUndo?`<button type="button" class="tundo" id="toastUndo">เลิกทำ</button>`:"");el.hidden=false;clearTimeout(toast.t);toast.fn=onUndo||null;if(onUndo)$("toastUndo").onclick=async()=>{const fn=toast.fn;toast.fn=null;el.hidden=true;clearTimeout(toast.t);if(fn)await fn()};toast.t=setTimeout(()=>{el.hidden=true;toast.fn=null},onUndo?4500:2200)}
 function today(){const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
 
 function nextPayday(){
@@ -604,9 +711,9 @@ function render(){
   $("today").textContent=dl(t)+" "+(t.getFullYear()+543);
   const cashAmt=accts().some(a=>a.id==="cash")?(ac.cash||0):0;
   $("mainBal").textContent=baht((b.main||0)-cashAmt);
-  $("accts").innerHTML=accts().filter(a=>Math.abs(ac[a.id]||0)>=0.5).map(a=>`<button type="button" class="hacct${a.id==="cash"?" cash":""}" data-adj="${esc(a.id)}" aria-label="ปรับยอด ${esc(acctShort(a.id))}"><span>${esc(acctShort(a.id))}</span><b class="num">${baht2(ac[a.id]||0)}</b></button>`).join("");
+  $("accts").innerHTML=accts().filter(a=>Math.abs(ac[a.id]||0)>=0.5).map(a=>`<button type="button" class="hacct${a.id==="cash"?" cash":""}" data-adj="${esc(a.id)}" aria-expanded="${S.adjOpen===a.id}" aria-label="ปรับยอด ${esc(acctShort(a.id))}"><span>${esc(acctShort(a.id))}<i class="he" aria-hidden="true">✎</i></span><b class="num">${baht2(ac[a.id]||0)}</b></button>`).join("");
   renderAdj(ac);
-  $("accts").hidden=!$("accts").innerHTML;
+  $("acctsWrap").hidden=!$("accts").innerHTML;
 
   /* due before next payday */
   const due=[],som=new Date(t.getFullYear(),t.getMonth(),1);
@@ -655,6 +762,8 @@ function render(){
       +(open?`<div class="item"><div class="grow"><div class="s">ยอดที่จ่าย · ใส่น้อยกว่าได้ ที่เหลือยกไปรอบหน้า</div><input id="payAmt" inputmode="decimal" autocomplete="off" value="${esc(S.payAmt??String(r2(x.a)))}" aria-label="ยอดที่จ่าย"></div><button class="paybtn" data-cardgo="${esc(x.card.id)}" data-full="${r2(x.a)}">ยืนยันจ่าย</button></div>`:"")}
     return `<div class="item${x.paid?" isdone":""}"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span>${x.paid?`<span class="paid">จ่ายแล้ว</span>`:`<button class="paybtn" data-pay="${esc(x.key)}" data-amt="${x.a}" data-name="${esc(x.name)}" data-pcat="${esc(x.cat)}" data-acct="${esc(x.acct)}" data-date="${x.date||""}">จ่ายแล้ว</button>`}</div>`}).join(""):`<div class="empty">7 วันนี้ไม่มีอะไรต้องจ่ายแล้ว 🎉</div>`)+(paidN||later?`<div class="paidn">${[paidN?"จ่ายแล้ว "+paidN+" รายการ":"",later?"อีก "+later+" รายการก่อนเงินเดือน ดูในปฏิทิน":""].filter(Boolean).join(" · ")}</div>`:"");
 
+  const setBdg=(id,txt,cls="")=>{const el=$(id);if(!el)return;el.textContent=txt;el.className="fbadge"+(cls?" "+cls:"");el.hidden=!txt};
+
   /* cards */
   const subs=S.cfg.subs||[];
   $("cards").innerHTML=cardsOf().length?cardsOf().map(c=>{
@@ -678,6 +787,7 @@ function render(){
   /* subscriptions */
   const occ=subOccurrences().filter(o=>o.noDay||o.date.getMonth()===t.getMonth());
   const subTotal=subs.reduce((a,x)=>a+(+x.amount||0),0),shareTotal=subs.reduce((a,x)=>a+(+x.share||0),0);
+  setBdg("bdg-subs",subs.length?baht(subTotal-shareTotal)+"/ด.":"");
   $("subs").innerHTML=subs.length?subs.map(s=>{
     const o=occ.find(x=>x.sub.id===s.id),backKey="back-"+s.id+":"+mk,gotBack=keys.has(backKey);
     const tags=s.trial?`<span class="tag trial">กำลังลอง</span>`:"";
@@ -687,6 +797,9 @@ function render(){
     +`<div class="note">รวม ${baht2(subTotal)}/เดือน${shareTotal?` · จ่ายจริง ${baht2(subTotal-shareTotal)}`:""}</div>`:`<div class="empty">ยังไม่มีรายการ เพิ่มได้ในตั้งค่า</div>`;
 
   /* debts */
+  const debtLeftTot=S.cfg.debts.reduce((s,d)=>s+d.installments.filter(i=>!keys.has(d.id+":"+i.m)).reduce((a,i)=>a+ +i.a,0),0);
+  const cardTot=cardsOf().reduce((s,c)=>s+Math.max(0,cardState(c).total||0),0);
+  setBdg("bdg-cards",(cardTot+debtLeftTot)>0.5?"ค้าง "+baht(cardTot+debtLeftTot):"ไม่มีค้าง",(cardTot+debtLeftTot)>0.5?"":"ok");
   $("debts").innerHTML=S.cfg.debts.map(d=>{
     const n=d.installments.length,done=d.installments.filter(i=>keys.has(d.id+":"+i.m)).length;
     const left=d.installments.filter(i=>!keys.has(d.id+":"+i.m)).reduce((s,i)=>s+ +i.a,0);
@@ -697,6 +810,8 @@ function render(){
 
   /* pockets */
   const savers=S.cfg.pockets.filter(p=>p.id!=="main"&&p.id!=="reserve");
+  const savedTot=savers.reduce((s,p)=>s+(b[p.id]||0),0);
+  setBdg("bdg-pockets",savedTot>0.5?baht(savedTot):"","ok");
   $("pockets").innerHTML=savers.map(p=>{
     const bal=b[p.id]||0,goal=+p.goal||0;
     return `<div class="pocket"><span class="n">${esc(p.name)}</span><span class="b num">${baht(bal)}</span>
@@ -715,14 +830,31 @@ function render(){
   const names=[...new Set([...Object.keys(byCat).filter(k=>byCat[k]>0.5),...Object.keys(bud).filter(k=>+bud[k]>0)])];
   const rowsC=names.map(k=>({k,v:Math.max(0,byCat[k]||0),b:+bud[k]||0})).sort((x,y)=>(y.b?y.v/y.b:-1)-(x.b?x.v/x.b:-1)||y.v-x.v);
   const maxV=Math.max(1,...rowsC.filter(r=>!r.b).map(r=>r.v)),tot=rowsC.reduce((s,r)=>s+r.v,0);
+  $("monthOut").textContent=baht(tot);
+  $("monthStat").hidden=tot<0.5;
+  setBdg("bdg-cats",tot>0.5?baht(tot):"");
   $("catTitle").textContent=mLabel(mk)+" ใช้ไปกับอะไร";
   $("cats2").innerHTML=rowsC.length?rowsC.map(r=>{const p=r.b?r.v/r.b:0,cls=r.b?(p>1?"over":p>.8?"near":""):"";
     return `<div class="cat"><span>${esc(r.k)}</span><div class="track"><i class="${cls}" style="width:${r.b?Math.min(100,p*100):r.v/maxV*100}%"></i></div><span class="amt num">${baht(r.v)}${r.b?`<span class="muted small"> / ${baht(r.b)}</span>`:""}</span></div>`}).join("")
     +`<div class="note">รวม ${baht(tot)} · ไม่รวมงวดหนี้</div>`:`<div class="empty">เดือนนี้ยังไม่ได้จดรายจ่าย</div>`;
 
-
-  /* history */
-  const hist=S.tx.filter(x=>x.type!=="marker").sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0)).slice(0,S.histN||15),histAll=S.tx.filter(x=>x.type!=="marker").length;
+  renderHistory();
+  renderSelects();renderCats();renderQuick();renderDrink();renderTrips();renderWish();renderHH();renderBall();
+  if(!$("settingsBox").open){S.draft=null;S.setDirty=false;updateSaveBar();$("settings").innerHTML=""}
+}
+function renderHistory(){
+  if(!S.cfg)return;
+  const t=today(),q=(S.histQ||"").trim().toLowerCase(),f=S.histF||"all";
+  const all=S.tx.filter(x=>x.type!=="marker").sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0));
+  const filtered=all.filter(x=>{
+    if(f==="out"&&x.type!=="out")return false;
+    if(f==="in"&&x.type!=="in"&&x.type!=="partnerback")return false;
+    if(f==="other"&&["out","in","partnerback"].includes(x.type))return false;
+    if(q){const kn=keyName(x.key);const hay=[x.note,x.cat,kn,x.date,x.item].filter(Boolean).join(" ").toLowerCase();if(!hay.includes(q))return false}
+    return true;
+  });
+  const bdg=$("bdg-hist");if(bdg){bdg.textContent=all.length?all.length+" รายการ":"";bdg.hidden=!all.length}
+  const hist=filtered.slice(0,S.histN||15),histAll=filtered.length;
   const tdk=dkey(t),ydk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-1)),WD=["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."];
   const dayName=k=>k===tdk?"วันนี้":k===ydk?"เมื่อวาน":WD[parseD(k).getDay()]+" "+dLabel(k);
   const dayOut={};for(const x of S.tx)if(x.type==="out")dayOut[x.date]=(dayOut[x.date]||0)+ +x.amount;
@@ -738,10 +870,7 @@ function render(){
     else if(x.type==="adjust"){title="ปรับยอดให้ตรง "+acctShort(acctOf(x.account));sub=x.sign<0?"ลดลง":"เพิ่มขึ้น";cls=x.sign<0?"out":"in";sign=x.sign<0?"-":"+";ic="⚖️"}
     else if(x.type==="partnerback"){title="แฟนคืนเงิน";sub=acctName(acctOf(x.account));cls="in";sign="+";ic="💰"}
     else{title=x.note||x.cat||"รายจ่าย";sub=(x.note?(x.cat||"")+" · ":"")+(x.method==="card"?cardShort(txCard(x)):acctShort(acctOf(x.account)));ic=CICON[x.cat]||"💸";showNote=false}
-    return `${head}<div class="item"><span class="cicon" aria-hidden="true">${ic}</span><div class="grow"><div class="t">${esc(title)}</div><div class="s">${sub?esc(sub):""}${showNote&&x.note?(sub?" · ":"")+esc(x.note):""}</div></div><span class="amt num ${cls}">${sign}${baht2(+x.amount).replace("-","")}</span><button class="del" data-tedit="${esc(x.id)}">แก้</button></div>${S.editId===x.id?editBox(x):""}`}).join("")+(histAll>hist.length?`<button type="button" class="ghost" data-hmore="1" style="margin-top:8px">ดูเพิ่ม</button>`:""):`<div class="empty">ยังไม่มีรายการ</div>`;
-
-  renderSelects();renderCats();renderQuick();renderDrink();renderTrips();renderWish();renderHH();renderBall();
-  if(!$("settingsBox").open){S.draft=null;$("settings").innerHTML=""}
+    return `${head}<div class="item"><span class="cicon" aria-hidden="true">${ic}</span><div class="grow"><div class="t">${esc(title)}</div><div class="s">${sub?esc(sub):""}${showNote&&x.note?(sub?" · ":"")+esc(x.note):""}</div></div><span class="amt num ${cls}">${sign}${baht2(+x.amount).replace("-","")}</span><button class="del" data-tedit="${esc(x.id)}">แก้</button></div>${S.editId===x.id?editBox(x):""}`}).join("")+(histAll>hist.length?`<button type="button" class="ghost" data-hmore="1" style="margin-top:8px">ดูเพิ่ม (เหลือ ${histAll-hist.length})</button>`:""):`<div class="empty">${q||f!=="all"?"ไม่พบรายการที่ตรงกัน":"ยังไม่มีรายการ"}</div>`;
 }
 /* many data updates can arrive together: draw once */
 function scheduleRender(){if(S._rq)return;S._rq=1;setTimeout(()=>{S._rq=0;render()},16)}
@@ -844,15 +973,20 @@ function renderSettings0(){
 </div></details>
   <button class="primary" type="submit">บันทึกการตั้งค่า</button>`;
 }
+function updateSaveBar(){const sb=$("saveBar");if(sb)sb.hidden=!(curTab==="set"&&S.setDirty&&$("settingsBox").open)}
+const markSetDirty=()=>{S.setDirty=true;updateSaveBar()};
+$("settings").addEventListener("input",e=>{if(e.target.id&&!e.target.id.startsWith("nd_"))markSetDirty()});
+$("settings").addEventListener("change",e=>{if(e.target.id&&!e.target.id.startsWith("nd_"))markSetDirty()});
+$("saveBarBtn").addEventListener("click",()=>$("settings").requestSubmit());
 $("settings").addEventListener("click",async e=>{
   const rmc=e.target.dataset.rmcat;if(rmc){if(!e.target.classList.contains("confirm")){e.target.classList.add("confirm");e.target.textContent="ยืนยันลบ";return}
     await S.db.doc("config/main").update({customCats:(S.cfg.customCats||[]).filter(k=>k!==rmc)});toast("ลบหมวด "+rmc+" แล้ว");return}
   const id=e.target.id,rc=e.target.dataset.rmcard,rs=e.target.dataset.rmsub;
   if(id==="dImport"){$("drinkImport").click();return}
-  if(id==="addCard"){readDraftInputs();getDraft().cards.push({id:"c"+Date.now().toString(36),name:"บัตรใหม่",closeDay:0,dueDay:0,payFrom:defAcct()});renderSettings()}
-  else if(id==="addSub"){readDraftInputs();getDraft().subs.push({id:"s"+Date.now().toString(36),name:"",amount:0,day:0,via:defAcct()});renderSettings()}
-  else if(rc!==undefined){readDraftInputs();const d=getDraft(),gone=d.cards[+rc].id;d.cards.splice(+rc,1);d.subs.forEach(s=>{if(s.via===gone)s.via=defAcct()});renderSettings()}
-  else if(rs!==undefined){readDraftInputs();getDraft().subs.splice(+rs,1);renderSettings()}
+  if(id==="addCard"){readDraftInputs();getDraft().cards.push({id:"c"+Date.now().toString(36),name:"บัตรใหม่",closeDay:0,dueDay:0,payFrom:defAcct()});markSetDirty();renderSettings()}
+  else if(id==="addSub"){readDraftInputs();getDraft().subs.push({id:"s"+Date.now().toString(36),name:"",amount:0,day:0,via:defAcct()});markSetDirty();renderSettings()}
+  else if(rc!==undefined){readDraftInputs();const d=getDraft(),gone=d.cards[+rc].id;d.cards.splice(+rc,1);d.subs.forEach(s=>{if(s.via===gone)s.via=defAcct()});markSetDirty();renderSettings()}
+  else if(rs!==undefined){readDraftInputs();getDraft().subs.splice(+rs,1);markSetDirty();renderSettings()}
 });
 $("settings").addEventListener("submit",async e=>{
   e.preventDefault();readDraftInputs();
@@ -866,9 +1000,9 @@ $("settings").addEventListener("submit",async e=>{
   c.catBudget={};allOut().forEach((k,i)=>{const v=num($("cb"+i).value);if(v>0)c.catBudget[k]=v});
   c.salary={...(c.salary||{start:mkey(today())}),amount:num($("s_salary").value),account:$("s_salacct").value};
   c.pockets.forEach(p=>{const el=$("m_"+p.id);if(el)p.monthly=num(el.value);if(p.id==="emergency")p.goal=num($("g_emergency").value)});
-  try{await S.db.doc("config/main").set(c);S.draft=null;$("settingsBox").open=false;toast("บันทึกการตั้งค่าแล้ว")}catch(err){toast("บันทึกไม่สำเร็จ ลองอีกครั้ง")}
+  try{await S.db.doc("config/main").set(c);S.draft=null;S.setDirty=false;updateSaveBar();if(curTab!=="set")$("settingsBox").open=false;toast("บันทึกการตั้งค่าแล้ว")}catch(err){toast("บันทึกไม่สำเร็จ ลองอีกครั้ง")}
 });
-$("settingsBox").addEventListener("toggle",()=>{if($("settingsBox").open){S.draft=null;renderSettings()}else render()});
+$("settingsBox").addEventListener("toggle",()=>{if($("settingsBox").open){S.draft=null;S.setDirty=false;updateSaveBar();renderSettings()}else{S.setDirty=false;updateSaveBar();render()}});
 
 function debtGroup(){
   const keys=paidKeys(),ds=S.cfg.debts||[],cs=cardsOf();
@@ -921,13 +1055,13 @@ function adjPrev(){
   b.disabled=Math.abs(diff)<0.005;
 }
 document.addEventListener("click",async e=>{
-  const ab=e.target.closest("[data-adj]");if(ab){S.adjOpen=S.adjOpen===ab.dataset.adj?null:ab.dataset.adj;S.adjVal="";renderAdj();if(S.adjOpen)$("adjVal")?.focus();return}
-  if(e.target.closest("[data-adjx]")){S.adjOpen=null;renderAdj();return}
+  const ab=e.target.closest("[data-adj]");if(ab){S.adjOpen=S.adjOpen===ab.dataset.adj?null:ab.dataset.adj;S.adjVal="";document.querySelectorAll("[data-adj]").forEach(b=>b.setAttribute("aria-expanded",String(S.adjOpen===b.dataset.adj)));renderAdj();if(S.adjOpen)$("adjVal")?.focus();return}
+  if(e.target.closest("[data-adjx]")){S.adjOpen=null;document.querySelectorAll("[data-adj]").forEach(b=>b.setAttribute("aria-expanded","false"));renderAdj();return}
   if(e.target.id==="adjGo"){const id=S.adjOpen,diff=r2(num($("adjVal").value)-(compute().ac[id]||0));if(Math.abs(diff)<0.005)return;
     e.target.disabled=true;try{await addTx({type:"adjust",amount:Math.abs(diff),sign:diff<0?-1:1,account:id,pocket:"main",date:dkey(today())});S.adjOpen=null;S.adjVal="";renderAdj();toast("ปรับยอด "+acctShort(id)+" แล้ว")}catch(_){e.target.disabled=false;toast("บันทึกไม่สำเร็จ ลองอีกครั้ง")}}
 });
 document.addEventListener("input",e=>{if(e.target.id==="adjVal"){S.adjVal=e.target.value;adjPrev()}});
-async function addTx(data){if(S.db) await S.db.collection("tx").doc().set({...data,created:Date.now()})}
+async function addTx(data){if(!S.db)return null;const ref=S.db.collection("tx").doc();await ref.set({...data,created:Date.now()});return ref.id}
 
 /* salary lands by itself each month on payday (January's at the end of December) */
 S.autoDone=new Set();
@@ -1012,7 +1146,7 @@ $("form").addEventListener("submit",async e=>{
   else{const card=isCard(v);d={...base,type:"out",cat:S.cat,pocket:$("pocket").value,method:card?"card":"cash",cardId:card?v:null,account:card?null:v}}
   if(d.type==="out"&&d.cat===HH){d.item=($("hh_item").value.trim()||d.note||"ของใช้").slice(0,40);if(S.hhDays)d.lastsDays=S.hhDays}
   S.saving=true;$("saveBtn").disabled=true;
-  try{await addTx(d);$("amount").value="";$("note").value="";$("date").value=dkey(today());renderDate();S.slipRef=null;S.hhDays=null;$("hh_item").value="";slipMsg("เลือกได้หลายรูป");toast("บันทึกแล้ว")}
+  try{const id=await addTx(d);$("amount").value="";$("amtClr").hidden=true;$("note").value="";$("date").value=dkey(today());renderDate();S.slipRef=null;S.hhDays=null;$("hh_item").value="";slipMsg("เลือกได้หลายรูป");toast("บันทึกแล้ว",id?async()=>{await S.db.collection("tx").doc(id).delete();toast("เลิกทำแล้ว")}:null)}
   catch(err){toast("บันทึกไม่สำเร็จ ลองอีกครั้ง")}
   finally{S.saving=false;$("saveBtn").disabled=false}
 });
@@ -1102,7 +1236,7 @@ function normSlip(r){
   return {amount:amt,date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:dkey(today()),payee:String(r.payee||"").slice(0,80),from,to,type,cat:allOut().includes(r.category)?r.category:"อื่นๆ",ref,dup:!!(ref&&S.tx.some(t=>t.ref===ref)),on:!(ref&&S.tx.some(t=>t.ref===ref))};
 }
 function prefill(it){
-  setType(it.type);$("amount").value=String(it.amount);$("date").value=it.date;renderDate();$("note").value=it.payee;
+  setType(it.type);$("amount").value=String(it.amount);$("amtClr").hidden=false;$("date").value=it.date;renderDate();$("note").value=it.payee;
   if(it.type==="out"){S.cat=it.cat;renderCats()}
   $("via").value=it.from;if(it.type==="xfer")$("toAcc").value=it.to;layout();S.slipRef=it.ref;
   slipMsg(it.dup?"สลิปนี้เคยจดไปแล้ว เช็คก่อนบันทึก":"เติมให้แล้ว ตรวจยอด วันที่ และหมวด แล้วกดบันทึก",it.dup);
@@ -1127,7 +1261,7 @@ $("slipReview").addEventListener("click",async e=>{
 $("slipFile").addEventListener("change",async()=>{
   let files=[...$("slipFile").files];if(!files.length||!S.sample||!S.cfg)return;
   const max=S.slipMax||5;if(files.length>max){files=files.slice(0,max);toast("อ่านได้ครั้งละ "+max+" รูป ใช้ "+max+" รูปแรก")}
-  $("slipBtn").disabled=true;slipMsg("กำลังอ่าน "+files.length+" สลิป…"+(S.sample===ocrSample&&!OCR.w?" (ครั้งแรกต้องโหลดตัวอ่านก่อน อาจใช้เวลาสักครู่)":""));S.slipItems=[];renderReview();
+  $("slipBtn").disabled=true;$("slipBtn").classList.add("busy");$("slipBtn").textContent="กำลังอ่านสลิป…";slipMsg("กำลังอ่าน "+files.length+" สลิป…"+(S.sample===ocrSample&&!OCR.w?" (ครั้งแรกต้องโหลดตัวอ่านก่อน อาจใช้เวลาสักครู่)":""));S.slipItems=[];renderReview();
   try{
     const r=await S.sample.json(slipPrompt(files.length),{images:files,modelTier:"quick"});
     const items=(Array.isArray(r)?r:[r]).map(normSlip).filter(Boolean);
@@ -1139,7 +1273,7 @@ $("slipFile").addEventListener("change",async()=>{
     const m={not_granted:"ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude อ่านสลิป",rate_limited:"ใช้บ่อยเกินไป รอสักพักแล้วลองใหม่",image_rejected:"มีรูปที่ใช้ไม่ได้ ลองรูป JPG หรือ PNG หรือเลือกน้อยลง",session_expired:"ต้องเข้าสู่ระบบ Claude ใหม่"};
     if(["not_granted","sampling_disabled","images_unavailable"].includes(e?.code))$("slipRow").hidden=true;
     if(e?.code!=="cancelled")slipMsg(m[e?.code]||"อ่านสลิปไม่สำเร็จ ลองอีกครั้ง หรือกรอกเอง",true);
-  }finally{$("slipBtn").disabled=false;$("slipFile").value=""}
+  }finally{$("slipBtn").disabled=false;$("slipBtn").classList.remove("busy");$("slipBtn").textContent="อ่านจากสลิป";$("slipFile").value=""}
 });
 
 /* drinks owed to someone, paid monthly */
@@ -1202,15 +1336,17 @@ function renderCal(){
     const tag=x.k==="sub"?(x.card?"ลงบัตร":"ตัดจาก"+x.via.replace(/^บัญชี\s*/," ")):x.k==="debt"&&x.via?x.via:x.k==="cut"?"รูดหลังวันนี้ไปบิลรอบหน้า":"";
     return `<div class="item ${x.done?"done":""}">${ic}<div class="grow"><div class="t">${esc(x.name)}</div>${tag?`<div class="s">${esc(tag)}${x.done?" · จ่ายแล้ว":""}</div>`:""}</div>${x.a?`<span class="amt num" ${x.k==="inc"?'style="color:#2F6FB8"':""}>${x.k==="inc"?"+":""}${baht2(x.a)}</span>`:""}${calBtn(x)}</div>${x.k==="bill"&&S.payOpen==="cal:"+x.cardId?`<div class="item"><div class="grow"><div class="s">ยอดที่จ่าย · ใส่น้อยกว่าได้ ที่เหลือยกไปรอบหน้า</div><input id="payAmt" inputmode="decimal" autocomplete="off" value="${esc(S.payAmt??String(r2(x.full)))}" aria-label="ยอดที่จ่าย"></div><button class="paybtn" data-cardgo="${esc(x.cardId)}" data-full="${r2(x.full)}">ยืนยันจ่าย</button></div>`:""}`}).join(""):`<div class="small muted" style="padding:6px 0">ไม่มีรายการ</div>`);
   $("calPrev").disabled=off<=-2;$("calNext").disabled=off>=3;
+  $("calToday").hidden=off===0&&S.calSel.d===t.getDate();
 }
 $("calSec").addEventListener("click",e=>{
   const d=e.target.closest("[data-cday]");if(d){S.calSel.d=+d.dataset.cday;renderCal();return}
+  if(e.target.closest("#calToday")){S.calOff=0;S.calSel=null;renderCal();return}
   if(e.target.closest("#calPrev")){S.calOff=(S.calOff||0)-1;renderCal()}
   if(e.target.closest("#calNext")){S.calOff=(S.calOff||0)+1;renderCal()}
 });
 function shrinkImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,64,64);URL.revokeObjectURL(u);ok(c.toDataURL("image/png"))};im.onerror=no;im.src=u})}
 document.addEventListener("change",async e=>{const f=e.target.closest("[data-subicon]");if(!f||!f.files[0])return;
-  try{const url=await shrinkImg(f.files[0]);readDraftInputs();getDraft().subs[+f.dataset.subicon].icon=url;renderSettings();toast("ใส่โลโก้แล้ว กดบันทึกการตั้งค่า")}catch(_){toast("อ่านรูปไม่ได้")}});
+  try{const url=await shrinkImg(f.files[0]);readDraftInputs();getDraft().subs[+f.dataset.subicon].icon=url;markSetDirty();renderSettings();toast("ใส่โลโก้แล้ว กดบันทึกการตั้งค่า")}catch(_){toast("อ่านรูปไม่ได้")}});
 
 function drinkDue(){
   const t=today(),mk=mkey(t),out=[],c=dcfg();
@@ -1225,7 +1361,7 @@ let dChain=Promise.resolve();
 function dWrite(m,items){S.drinks[m]=items;renderDrink();dChain=dChain.then(()=>S.db.doc("drinks/"+m).set({items})).catch(()=>toast("บันทึกค่าน้ำไม่สำเร็จ ลองอีกครั้ง"));return dChain}
 function addDrink(d,undo=true){
   const c=dcfg(),m=d.slice(0,7),it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d,n:c.name,s:c.store,p:+c.price,q:1};
-  dWrite(m,[...dItems(m),it]);toast((d===dkey(today())?"วันนี้ ":dLabel(d)+" ")+"+1 "+c.name+" "+baht2(c.price));
+  dWrite(m,[...dItems(m),it]);toast((d===dkey(today())?"วันนี้ ":dLabel(d)+" ")+"+1 "+c.name+" "+baht2(c.price),undo?()=>{delDrink(m,it.id);toast("เลิกทำแล้ว")}:null);
 }
 function delDrink(m,id){dWrite(m,dItems(m).filter(x=>x.id!==id))}
 function renderDrink(){
@@ -1366,7 +1502,8 @@ function renderWish(){
     if(!o.ok)return`<div class="wplan bad">⚠ เงินเหลือยังไม่พอใน 3 ปี ลองผ่อนหรือลดความสำคัญของชิ้นอื่น</div>`;
     const t=o.pl.type==="inst"?`ผ่อน ${o.costs.length} ด. <b>${baht(Math.ceil(o.per))}</b>/เดือน · ${mLabel(o.start)}–${mLabel(o.end)}`:`ซื้อสดได้ตั้งแต่ <b>${mLabel(o.start)}</b>`;
     return`<div class="wplan">📅 ${t}</div>${o.alt?`<div class="wplan alt">💡 ผ่อน 6 ด. ${baht(Math.ceil(o.alt.per))}/เดือน เริ่มได้ ${mLabel(o.alt.start)} (ยังไม่รวมดอก)</div>`:""}`};
-  const row=w=>`<div class="wrow">${w.image?`<img class="wimg" src="${w.image}" alt="">`:`<div class="wimg">🎁</div>`}<div class="grow"><div style="font-weight:600">${esc(w.name)}</div><div class="small muted"><span class="num">${baht(+w.price||0)}</span> · <span class="wpri">${w.bought?"ซื้อแล้ว":wStars(w.priority)}</span>${w.note?" · "+esc(w.note):""}</div>${planLine(w)}<div class="wact">${w.bought?`<button type="button" data-wundo="${w.id}">ยังไม่ซื้อ</button>`:`<button type="button" class="ok" data-wbuy="${w.id}">ซื้อแล้ว</button>`}<button type="button" data-wedit="${w.id}">แก้</button>${w.link?`<a href="${esc(w.link)}" target="_blank" rel="noopener"><button type="button">ลิงก์</button></a>`:""}<button type="button" data-wdel="${w.id}">ลบ</button></div></div></div>`;
+  const row=w=>`<div class="wrow">${w.image?`<img class="wimg" src="${w.image}" alt="">`:`<div class="wimg">🎁</div>`}<div class="grow"><div style="font-weight:600">${esc(w.name)}</div><div class="small muted"><span class="num">${baht(+w.price||0)}</span> · <span class="wpri">${w.bought?"ซื้อแล้ว":wStars(w.priority)}</span>${w.note?" · "+esc(w.note):""}</div>${planLine(w)}<div class="wact">${w.bought?`<button type="button" data-wundo="${w.id}">ยังไม่ซื้อ</button>`:`<button type="button" class="ok" data-wbuy="${w.id}">ซื้อแล้ว</button>`}<button type="button" data-wedit="${w.id}">แก้</button>${w.link?`<a class="wbtn" href="${esc(w.link)}" target="_blank" rel="noopener">ลิงก์ ↗</a>`:""}<button type="button" data-wdel="${w.id}">ลบ</button></div></div></div>`;
+  const wb=document.querySelector('[data-pview="wish"]');if(wb)wb.textContent="🎁 อยากได้"+(open.length?" ("+open.length+")":"");
   let h="";
   if(S.wBuy){const w=(S.wish||[]).find(x=>x.id===S.wBuy),d=S.wBuyD;
     if(!w){S.wBuy=null}else{
@@ -1455,6 +1592,7 @@ $("wish").addEventListener("click",async e=>{
   }catch(_){toast("ทำไม่สำเร็จ ลองอีกครั้ง")}});
 function renderTrips(){
   const el=$("trips");if(!el||!S.cfg)return;const M=tripModel(S.tOv||{});
+  const tb=document.querySelector('[data-pview="trips"]'),tn=(S.cfg.trips||[]).filter(t=>okM(t.m)).length;if(tb)tb.textContent="✈️ ทริป"+(tn?" ("+tn+")":"");
   el.innerHTML=`<div id="tripCards">${tripCards()}</div>`
   +(S.tAdd?`<div class="tsec"><button type="button" class="dmini" data-tsec="tAdd"><span>เพิ่มทริปใหม่</span><span>✕</span></button><div class="tadd" style="margin-top:0"><div class="field"><label for="t_name">ชื่อทริป</label><input id="t_name" placeholder="ญี่ปุ่น"></div><div class="field" style="grid-column:1/-1"><span class="small muted">เดือนที่ไป</span>${monthPicker()}</div><div class="field"><label for="t_b">งบ</label><input id="t_b" inputmode="decimal" placeholder="25000"></div><button class="paybtn" id="t_add">เพิ่ม</button></div></div>`:`<button type="button" class="addbtn" data-tsec="tAdd">+ เพิ่มทริป</button>`)+`
   ${M.raw(M.start)<0?`<div class="warnline">แผน ${mLabel(M.start)} เกินเงินเดือน ${baht(-M.raw(M.start))}</div>`:""}
@@ -1523,6 +1661,8 @@ function hhItems(){
 const dayTxt=d=>d>=60?Math.round(d/30)+" เดือน":d>=28?"1 เดือน":d+" วัน";
 function renderHH(){
   const el=$("hh");if(!el)return;const t=today(),its=hhItems();
+  const low=its.filter(i=>i.due&&(i.due-t)/864e5<=7).length,bd=$("bdg-hh");
+  if(bd){bd.textContent=low?"ใกล้หมด "+low:(its.length?its.length+" รายการ":"");bd.className="fbadge"+(low?" warn":"");bd.hidden=!its.length}
   el.innerHTML=its.length?its.map(i=>{const d=i.due?Math.round((i.due-t)/864e5):null;
     const pill=d===null?`<span class="tpill">ยังไม่รู้</span>`:d<=0?`<span class="tpill neg">น่าจะหมดแล้ว</span>`:d<=7?`<span class="tpill tight">อีก ${d} วัน</span>`:`<span class="tpill ok">อีก ${d} วัน</span>`;
     return `<div class="item"><div class="grow"><div class="t">${esc(i.name)} ${pill}</div><div class="s">ซื้อล่าสุด ${dLabel(i.last.date)} · ${baht2(+i.last.amount)}${i.days?" · ใช้ ~"+dayTxt(i.days):""}${i.monthly?" · เฉลี่ย "+baht(i.monthly)+"/เดือน":""}</div></div><button class="paybtn" data-hhbuy="${esc(i.name)}">ซื้อแล้ว</button></div>`}).join("")
@@ -1532,7 +1672,7 @@ function renderHH(){
 $("hh").addEventListener("click",e=>{
   const b=e.target.closest("[data-hhbuy]");if(!b)return;const i=hhItems().find(x=>x.name===b.dataset.hhbuy);if(!i)return;
   showTab("add");setType("out");S.cat=HH;S.hhDays=i.days&&HHL.some(([v])=>v===i.days)?i.days:(+i.last.lastsDays||null);renderCats();
-  $("hh_item").value=i.name;$("amount").value=String(+i.last.amount);$("date").value=dkey(today());renderDate();$("amount").focus();
+  $("hh_item").value=i.name;$("amount").value=String(+i.last.amount);$("amtClr").hidden=false;$("date").value=dkey(today());renderDate();$("amount").focus();
   toast("เติมให้แล้ว ตรวจราคาแล้วกดบันทึก");
 });
 
@@ -1544,6 +1684,7 @@ function renderBall(){
   const L=ballTx(),t=today(),mk=mkey(t),pm=mkey(new Date(t.getFullYear(),t.getMonth()-1,1));
   const sm=m=>{const l=L.filter(x=>x.date.startsWith(m)),s=l.reduce((a,x)=>a+ +x.amount,0);return{n:l.length,s}};
   const c=sm(mk),p=sm(pm);
+  const bb=$("bdg-ball");if(bb){bb.textContent=c.n?c.n+" ครั้ง · "+baht(c.s):"";bb.hidden=!c.n}
   setOpts($("ball_via"),accts().filter(a=>a.id!=="make").map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(""),"kbank");
   const off=S.ballOff||0,sel=S.ballSel||(S.ballSel=new Set()),tk=dkey(t),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)+off*7),have=new Set(L.map(x=>x.date));
   $("ballWk").textContent=off===0?"อาทิตย์นี้":off===-1?"อาทิตย์ที่แล้ว":dLabel(dkey(mon))+" – "+dLabel(dkey(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6)));
@@ -1578,8 +1719,8 @@ function renderQuick(){
 $("quick").addEventListener("click",async e=>{
   const go=e.target.closest("[data-quick]"),rm=e.target.closest("[data-qrm]");
   if(go){const x=quickList()[+go.dataset.quick];if(!x)return;go.disabled=true;const card=isCard(x.via);
-    await addTx({type:"out",amount:+x.amount,cat:x.cat,note:x.label,pocket:"main",method:card?"card":"cash",cardId:card?x.via:null,account:card?null:acctOf(x.via),date:dkey(today()),split:false});
-    go.disabled=false;toast("บันทึก "+x.label+" "+baht2(x.amount)+" แล้ว");return}
+    const id=await addTx({type:"out",amount:+x.amount,cat:x.cat,note:x.label,pocket:"main",method:card?"card":"cash",cardId:card?x.via:null,account:card?null:acctOf(x.via),date:dkey(today()),split:false});
+    go.disabled=false;toast("บันทึก "+x.label+" "+baht2(x.amount)+" แล้ว",id?async()=>{await S.db.collection("tx").doc(id).delete();toast("เลิกทำแล้ว")}:null);return}
   if(rm){if(!rm.classList.contains("confirm")){rm.classList.add("confirm");rm.textContent="ลบ?";setTimeout(()=>{if(rm.isConnected){rm.classList.remove("confirm");rm.textContent="×"}},3000);return}
     const q=quickList().filter((_,i)=>i!==+rm.dataset.qrm);await S.db.doc("config/main").update({quick:q});toast("ลบทางลัดแล้ว")}
 });
@@ -1625,7 +1766,7 @@ if(window.FB){$("fbOnly").hidden=false;$("fbLogout").addEventListener("click",()
       for(const c of ["tx","drinks","wish"]){const ids=new Set((j[c]||[]).map(x=>x.id));const snap=await S.db.collection(c).limit(1000).get();ex[c]=snap.docs.map(d=>d.id).filter(id=>!ids.has(id));n+=ex[c].length}
       S.bkFile=j;S.bkExtra=ex;
       bkBox.hidden=false;
-      bkBox.innerHTML=`<div><b>ไฟล์สำรองมี ${(j.tx||[]).length} รายการจด</b></div><div class="small mute">ในแอปนี้มี ${n} รายการที่ไม่อยู่ในไฟล์ (เช่น รายการที่ลงเพิ่มหรือค้างอยู่)</div>`
+      bkBox.innerHTML=`<div><b>ไฟล์สำรองมี ${(j.tx||[]).length} รายการจด</b></div><div class="small muted">ในแอปนี้มี ${n} รายการที่ไม่อยู่ในไฟล์ (เช่น รายการที่ลงเพิ่มหรือค้างอยู่)</div>`
         +(n?`<button type="button" class="primary" id="bkReplace">นำเข้า และลบ ${n} รายการนั้น (ให้ตรงกับไฟล์)</button>`:"")
         +`<button type="button" class="dmini" id="bkMerge" style="width:100%">${n?"นำเข้าอย่างเดียว (เก็บของเดิมไว้)":"นำเข้า"}</button><button type="button" class="dmini" id="bkCancel" style="width:100%">ยกเลิก</button>`;
     }catch(err){toast("อ่านข้อมูลในแอปไม่ได้"+(err&&err.code?" ("+err.code+")":""))}
@@ -1634,19 +1775,69 @@ if(window.FB){$("fbOnly").hidden=false;$("fbLogout").addEventListener("click",()
 document.querySelectorAll(".fold").forEach(d=>{try{if(localStorage.getItem("fold:"+d.id)==="1")d.open=true}catch(_){}
   d.addEventListener("toggle",()=>{try{localStorage.setItem("fold:"+d.id,d.open?"1":"0")}catch(_){}})});
 /* bottom tabs */
-const TABMAP={home:["#alerts",".hero","#adjBox","#forecast","#calSec","#dueSec"],add:["#addSec","#f-hist"],money:["#drinkSec","#f-ball","#f-cards","#f-subs","#f-cats","#f-hh","#f-pockets"],plan:["#f-trips","#f-wish"],set:["#settingsBox","#backupBox"]};
+const TABMAP={home:["#alerts",".hero","#adjBox","#forecast","#calSec","#dueSec"],add:["#addSec","#f-hist"],money:["#moneyDailyLbl","#drinkSec","#f-ball","#f-hh","#moneyFinLbl","#f-cards","#f-subs","#f-cats","#f-pockets"],plan:["#planSeg","#f-trips","#f-wish"],set:["#settingsBox","#backupBox"]};
 let curTab="home";try{curTab=localStorage.getItem("tab")||"home"}catch(_){}
 if(!TABMAP[curTab])curTab="home";
+let planView="trips";try{planView=localStorage.getItem("planView")||"trips"}catch(_){}
+function showPlanView(v){
+  planView=v==="wish"?"wish":"trips";try{localStorage.setItem("planView",planView)}catch(_){}
+  document.querySelectorAll("#planSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pview===planView)));
+  if(curTab==="plan"){$("f-trips").classList.toggle("tabhide",planView!=="trips");$("f-wish").classList.toggle("tabhide",planView!=="wish")}
+}
+$("planSeg").addEventListener("click",e=>{const b=e.target.closest("[data-pview]");if(b)showPlanView(b.dataset.pview)});
 function showTab(t){
   curTab=t;try{localStorage.setItem("tab",t)}catch(_){}
   for(const[k,sels]of Object.entries(TABMAP))for(const q of sels){const el=document.querySelector(q);if(el)el.classList.toggle("tabhide",k!==t)}
+  if(t==="plan")showPlanView(planView);
   document.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   const sb=$("settingsBox");if(t==="set"&&S.cfg)sb.open=true;else if(t!=="set")sb.open=false;
+  updateSaveBar();
   if(t==="add"){$("f-hist").open=true;if(S.cfg&&!$("amount").value&&!S.noFocus)try{$("amount").focus({preventScroll:true})}catch(_){}}
   window.scrollTo(0,0);
 }
 $("alerts").addEventListener("click",e=>{if(e.target.closest("[data-hhgo]")){showTab("money");$("f-hh").open=true;$("f-hh").scrollIntoView({behavior:"smooth"});return}$("dueSec").scrollIntoView({behavior:"smooth",block:"start"})});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
+
+/* theme & privacy mode */
+function applyTheme(mode){
+  const m=["light","dark","auto"].includes(mode)?mode:"auto";
+  if(m==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",m);
+  try{localStorage.setItem("theme",m)}catch(_){}
+  const isDark=m==="dark"||(m==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content=isDark?"#0E1512":"#EEF3F0";
+  $("themeBtn").innerHTML=isDark?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>':'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  document.querySelectorAll("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.th===m)));
+}
+let savedTheme="auto";try{savedTheme=localStorage.getItem("theme")||"auto"}catch(_){}
+applyTheme(savedTheme);
+$("themeBtn").addEventListener("click",()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const isDark=cur==="dark"||(!cur&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+  applyTheme(isDark?"light":"dark");
+});
+$("themeSeg").addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(b)applyTheme(b.dataset.th)});
+
+function applyHide(on){
+  if(on)document.documentElement.setAttribute("data-hide","1");else document.documentElement.removeAttribute("data-hide");
+  try{localStorage.setItem("hideAmt",on?"1":"0")}catch(_){}
+  $("hideBtn").setAttribute("aria-pressed",String(!!on));
+  $("hideBtn").innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.1M6.6 6.6C4 8.3 2 12 2 12s3.5 7 10 7c1.6 0 3.1-.4 4.4-1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+let savedHide=false;try{savedHide=localStorage.getItem("hideAmt")==="1"}catch(_){}
+applyHide(savedHide);
+$("hideBtn").addEventListener("click",()=>applyHide(document.documentElement.getAttribute("data-hide")!=="1"));
+
+/* quick amount chips & clear */
+const syncAmtClr=()=>{$("amtClr").hidden=!$("amount").value.trim()};
+$("amount").addEventListener("input",syncAmtClr);
+$("amtClr").addEventListener("click",()=>{$("amount").value="";syncAmtClr();$("amount").focus()});
+$("qAmt").addEventListener("click",e=>{const b=e.target.closest("[data-qadd]");if(!b)return;const v=r2(num($("amount").value)+ +b.dataset.qadd);$("amount").value=String(v);syncAmtClr()});
+
+/* history search & filter */
+$("histQ").addEventListener("input",()=>{S.histQ=$("histQ").value;$("histQClr").hidden=!S.histQ;S.histN=15;renderHistory()});
+$("histQClr").addEventListener("click",()=>{$("histQ").value="";S.histQ="";$("histQClr").hidden=true;S.histN=15;renderHistory();$("histQ").focus()});
+$("histF").addEventListener("click",e=>{const b=e.target.closest("[data-hf]");if(!b)return;S.histF=b.dataset.hf;S.histN=15;document.querySelectorAll("#histF button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderHistory()});
+
 function renderDate(){const v=$("date").value||dkey(today()),t=today(),tk=dkey(t),yk=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-1)),other=v!==tk&&v!==yk;
   $("dateChips").innerHTML=`<button type="button" data-dpick="${tk}" aria-pressed="${v===tk}">วันนี้</button><button type="button" data-dpick="${yk}" aria-pressed="${v===yk}">เมื่อวาน</button><button type="button" data-dpick="other" aria-pressed="${other}">📅 ${other?dLabel(v):"เลือกวัน"}</button>`;
   $("date").hidden=!S.dOpen}
