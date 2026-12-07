@@ -552,7 +552,7 @@ button:active:not(:disabled){transform:scale(.97)}
         <div class="sgb">
           <p class="small muted" style="margin:0">ใส่ API Key ฟรีจาก Google AI Studio เพื่ออ่านสลิปไทยหลายรูปได้แม่น 99% (เก็บเฉพาะในเครื่องนี้)</p>
           <div class="gem-row">
-            <div class="field"><input id="gemKey" type="password" autocomplete="off" placeholder="วาง AIzaSy... ที่นี่" aria-label="Gemini API Key"></div>
+            <div class="field"><input id="gemKey" type="password" autocomplete="off" placeholder="วาง Gemini API Key ที่นี่" aria-label="Gemini API Key"></div>
             <button type="button" class="paybtn" id="gemSave">บันทึก</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -2053,4 +2053,6 @@ setType("out");
     S.tx=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)S.txLoaded=true;done();scheduleRender();
   },err=>{$("status").hidden=false;$("status").textContent="โหลดรายการไม่ได้ ("+err.code+")"});
 })();
+</script>
+();
 </script>
