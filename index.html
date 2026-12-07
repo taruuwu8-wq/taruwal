@@ -557,8 +557,9 @@ button:active:not(:disabled){transform:scale(.97)}
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <a class="wbtn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">ขอ Key ฟรีที่ AI Studio ↗</a>
-            <button type="button" class="del" id="gemClear" hidden>ลบ Key</button>
+            <span style="display:flex;gap:6px"><button type="button" class="ghost" id="gemTest" hidden>ทดสอบ Key</button><button type="button" class="del" id="gemClear" hidden>ลบ Key</button></span>
           </div>
+          <div class="small muted" id="gemMsg"></div>
         </div>
       </details>
       <form class="settings" id="settings" novalidate></form>
@@ -1244,9 +1245,10 @@ $("initBtn").addEventListener("click",async()=>{
 const getGemKey=()=>{try{return (localStorage.getItem("geminiKey")||"").trim()}catch(_){return ""}};
 function syncGemUi(){
   const has=!!getGemKey();
-  const st=$("gemStat"),cl=$("gemClear"),ht=$("slipHint");
+  const st=$("gemStat"),cl=$("gemClear"),ts=$("gemTest"),ht=$("slipHint");
   if(st){st.textContent=has?"พร้อมใช้ (Gemini AI)":"ยังไม่ได้ใส่ Key";st.className="fbadge"+(has?" ok":"")}
   if(cl)cl.hidden=!has;
+  if(ts)ts.hidden=!has;
   if(ht)ht.hidden=has||!!S.claudeSample;
   if(!S.claudeSample&&window.FB){S.sample=has?geminiSample:ocrSample;S.slipMax=has?10:5}
 }
@@ -1255,11 +1257,17 @@ $("gemSave")?.addEventListener("click",()=>{
   if(!k)return toast("วาง Gemini API Key ก่อน");
   if(k.length<10||/\s/.test(k))return toast("รูปแบบ API Key ไม่ถูกต้อง (ต้องไม่มีเว้นวรรค)");
   try{localStorage.setItem("geminiKey",k)}catch(_){}
-  $("gemKey").value="";syncGemUi();toast("บันทึก Gemini Key แล้ว พร้อมอ่านสลิป ✨");
+  $("gemKey").value="";if($("gemMsg"))$("gemMsg").textContent="";syncGemUi();toast("บันทึก Gemini Key แล้ว พร้อมอ่านสลิป ✨");
 });
 $("gemClear")?.addEventListener("click",()=>{
   try{localStorage.removeItem("geminiKey")}catch(_){}
-  $("gemKey").value="";syncGemUi();toast("ลบ Gemini Key แล้ว");
+  $("gemKey").value="";if($("gemMsg"))$("gemMsg").textContent="";syncGemUi();toast("ลบ Gemini Key แล้ว");
+});
+$("gemTest")?.addEventListener("click",async()=>{
+  const b=$("gemTest"),mg=$("gemMsg");b.disabled=true;if(mg)mg.textContent="กำลังทดสอบ Key…";
+  try{const r=await geminiSample.json('Reply with {"ok":true}',{images:[]});if(mg)mg.innerHTML=`<span style="color:var(--accent)">✅ ใช้ได้แล้ว! (${esc(geminiSample.lastOk||"OK")})</span>`;toast("Key ใช้ได้แล้ว ✅")}
+  catch(e){if(mg)mg.innerHTML=`<span style="color:var(--bad)">❌ ${esc(e.detail||e.message||"เชื่อมต่อไม่ได้")}</span>`}
+  finally{b.disabled=false}
 });
 $("slipHint")?.addEventListener("click",()=>{showTab("set");const g=$("geminiBox");if(g){g.open=true;g.scrollIntoView({behavior:"smooth"});setTimeout(()=>$("gemKey")?.focus(),200)}});
 
@@ -1271,34 +1279,43 @@ function prepSlipImg(file){
       const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
       const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
       URL.revokeObjectURL(u);
-      ok({mime_type:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]});
+      ok({mimeType:"image/jpeg",data:c.toDataURL("image/jpeg",.85).split(",")[1]});
     };
     im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("img"))};
     im.src=u;
   });
 }
 const geminiSample={
+  lastOk:"",
   async json(prompt,o){
     const key=getGemKey();if(!key)throw Object.assign(new Error("no_key"),{code:"no_key"});
     const parts=[];
-    for(const f of o.images){const img=await prepSlipImg(f);parts.push({inline_data:img})}
+    for(const f of (o.images||[])){const img=await prepSlipImg(f);parts.push({inlineData:img})}
     parts.push({text:prompt});
     const body=JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseMimeType:"application/json",temperature:0.1}});
     const bases=key.startsWith("AQ.")
-      ?["https://generativelanguage.googleapis.com/v1beta/models","https://aiplatform.googleapis.com/v1beta1/publishers/google/models"]
-      :["https://generativelanguage.googleapis.com/v1beta/models"];
+      ?[["Vertex v1","https://aiplatform.googleapis.com/v1/publishers/google/models"],["AI Studio","https://generativelanguage.googleapis.com/v1beta/models"],["Vertex v1beta1","https://aiplatform.googleapis.com/v1beta1/publishers/google/models"]]
+      :[["AI Studio","https://generativelanguage.googleapis.com/v1beta/models"]];
     let lastErr=null;
-    for(const base of bases){
+    for(const [label,base] of bases){
       for(const model of ["gemini-2.5-flash","gemini-2.0-flash"]){
-        const res=await fetch(`${base}/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body});
-        if(res.status===404){lastErr=Object.assign(new Error("model_404"),{code:"model_404"});continue}
-        if(res.status===400||res.status===401||res.status===403){lastErr=Object.assign(new Error("bad_key"),{code:"bad_key"});break}
-        if(res.status===429)throw Object.assign(new Error("rate_limited"),{code:"rate_limited"});
-        if(!res.ok){lastErr=Object.assign(new Error("http_"+res.status),{code:"api_error"});continue}
-        const j=await res.json();
-        const txt=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim()||"";
-        const clean=txt.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
-        return JSON.parse(clean);
+        let res;
+        try{res=await fetch(`${base}/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body})}
+        catch(net){lastErr=Object.assign(new Error("net"),{code:"api_error",detail:label+" ถูกบล็อก/เน็ตหลุด ("+net.message+")"});break}
+        if(res.ok){
+          const j=await res.json();
+          const txt=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim()||"";
+          const clean=txt.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+          geminiSample.lastOk=label+" · "+model;
+          return JSON.parse(clean);
+        }
+        let em="";try{const ej=await res.json();em=ej?.error?.message||""}catch(_){}
+        const detail=`${label} HTTP ${res.status}${em?": "+em.slice(0,110):""}`;
+        if(res.status===429)throw Object.assign(new Error("rate_limited"),{code:"rate_limited",detail});
+        if(res.status===404){lastErr=Object.assign(new Error("model_404"),{code:"model_404",detail});continue}
+        if(res.status===401||res.status===403){lastErr=Object.assign(new Error("bad_key"),{code:"bad_key",detail});break}
+        lastErr=Object.assign(new Error("http_"+res.status),{code:res.status===400&&/API_KEY|API key/i.test(em)?"bad_key":"api_error",detail});
+        if(res.status===400&&/API_KEY|API key/i.test(em))break;
       }
     }
     throw lastErr||new Error("api_error");
@@ -1452,7 +1469,7 @@ $("slipFile").addEventListener("change",async()=>{
   }catch(e){
     const m={bad_key:"Gemini API Key ไม่ถูกต้อง ลองเช็กใหม่ในหน้าตั้งค่า",not_granted:"ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude อ่านสลิป",rate_limited:"เรียกถี่เกินไป รอสักครู่แล้วลองใหม่",image_rejected:"มีรูปที่ใช้ไม่ได้ ลองรูป JPG หรือ PNG หรือเลือกน้อยลง",session_expired:"ต้องเข้าสู่ระบบ Claude ใหม่"};
     if(["not_granted","sampling_disabled","images_unavailable"].includes(e?.code))$("slipRow").hidden=true;
-    if(e?.code!=="cancelled")slipMsg(m[e?.code]||"อ่านสลิปไม่สำเร็จ ลองอีกครั้ง หรือกรอกเอง",true);
+    if(e?.code!=="cancelled")slipMsg((m[e?.code]||"อ่านสลิปไม่สำเร็จ ลองอีกครั้ง หรือกรอกเอง")+(e?.detail?" ("+e.detail+")":""),true);
   }finally{$("slipBtn").disabled=false;$("slipBtn").classList.remove("busy");$("slipBtn").textContent="อ่านจากสลิป";$("slipFile").value=""}
 });
 
