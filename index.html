@@ -1296,9 +1296,12 @@ const geminiSample={
     const bases=key.startsWith("AQ.")
       ?[["AI Studio","https://generativelanguage.googleapis.com/v1beta/models"],["Vertex v1","https://aiplatform.googleapis.com/v1/publishers/google/models"]]
       :[["AI Studio","https://generativelanguage.googleapis.com/v1beta/models"]];
+    const models=["gemini-flash-latest","gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.6-flash","gemini-2.5-flash"];
+    if(geminiSample.bestModel&&models.includes(geminiSample.bestModel))models.unshift(geminiSample.bestModel);
+    const uniqModels=[...new Set(models)];
     const errs=[];let code="api_error";
     for(const [label,base] of bases){
-      for(const model of ["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"]){
+      for(const model of uniqModels){
         let res;
         try{res=await fetch(`${base}/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body})}
         catch(net){errs.push(label+" CORS/เน็ต ("+net.message+")");break}
@@ -1306,6 +1309,7 @@ const geminiSample={
           const j=await res.json();
           const txt=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim()||"";
           const clean=txt.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+          geminiSample.bestModel=model;
           geminiSample.lastOk=label+" · "+model;
           return JSON.parse(clean);
         }
