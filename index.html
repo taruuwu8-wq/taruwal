@@ -1253,7 +1253,7 @@ function syncGemUi(){
 $("gemSave")?.addEventListener("click",()=>{
   const k=$("gemKey").value.trim();
   if(!k)return toast("วาง Gemini API Key ก่อน");
-  if(!k.startsWith("AIza"))return toast("Key ดูไม่ถูกต้อง (ปกติขึ้นต้นด้วย AIza...)");
+  if(k.length<10||/\s/.test(k))return toast("รูปแบบ API Key ไม่ถูกต้อง (ต้องไม่มีเว้นวรรค)");
   try{localStorage.setItem("geminiKey",k)}catch(_){}
   $("gemKey").value="";syncGemUi();toast("บันทึก Gemini Key แล้ว พร้อมอ่านสลิป ✨");
 });
