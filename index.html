@@ -851,16 +851,17 @@ function render(){
       const billed=s.stmts.filter(x=>x.closed&&x.left>0.5),cur=s.stmts.find(x=>!x.closed&&x.left>0.5)||{close:s.closeFor(t),left:0,carry:0};
       const bl=billed.reduce((a,x)=>a+x.left,0),nb=billed[0],blCarry=billed.reduce((a,x)=>a+(x.carry||0),0);
       const dueC=s.dueFor(cur.close);dueB=nb?nb.due:s.dueFor(dayIn(cur.close.getFullYear(),cur.close.getMonth()-1,+c.closeDay));
-      const ics=[];for(const d of S.cfg.debts) if(d.onCard===c.id) for(const i of d.installments) if(!keys.has(d.id+":"+i.m)){const dd=instDue(d,i);if(dd) ics.push({name:d.name,a:+i.a,due:dd})}
+      const ics=[];for(const d of S.cfg.debts) if(d.onCard===c.id) for(const i of d.installments) if(!keys.has(d.id+":"+i.m)){const dd=instDue(d,i);if(dd) ics.push({key:d.id+":"+i.m,name:d.name,a:+i.a,due:dd,acct:acctOf(d.payFrom),date:dkey(dd)})}
       bi=ics.filter(x=>x.due<=dueB);ci=ics.filter(x=>x.due>dueB&&x.due<=dueC);
-      const sum=l=>l.reduce((a,x)=>a+x.a,0);
-      body=`<div class="stm"><div><span class="subline">รอจ่าย · ครบ ${dl(dueB)}</span><b>${baht2(bl+sum(bi))}</b>${blCarry>0.5?`<span class="subline" style="color:var(--warn)">รวมยกมา ${baht2(blCarry)}</span>`:""}</div><div><span class="subline">รอบนี้ · ครบ ${dl(dueC)}</span><b>${baht2(cur.left+sum(ci))}</b>${cur.carry>0.5?`<span class="subline" style="color:var(--warn)">รวมยกมา ${baht2(cur.carry)}</span>`:""}</div></div>`;
+      const sum=l=>l.reduce((a,x)=>a+x.a,0),biSum=sum(bi),ciSum=sum(ci);
+      body=`<div class="stm"><div><span class="subline">รอจ่าย · ครบ ${dl(dueB)}</span><b>${baht2(bl+biSum)}</b>${blCarry>0.5?`<span class="subline" style="color:var(--warn)">รวมยกมา ${baht2(blCarry)}</span>`:""}${biSum>0.5?`<span class="subline">${bl>0.5?`บิลรูด ${baht2(bl)} · `:""}ผ่อน ${baht2(biSum)}</span>`:""}</div><div><span class="subline">รอบนี้ · ครบ ${dl(dueC)}</span><b>${baht2(cur.left+ciSum)}</b>${cur.carry>0.5?`<span class="subline" style="color:var(--warn)">รวมยกมา ${baht2(cur.carry)}</span>`:""}${ciSum>0.5?`<span class="subline">${cur.left>0.5?`บิลรูด ${baht2(cur.left)} · `:""}ผ่อน ${baht2(ciSum)}</span>`:""}</div></div>`;
       if(bl>0.5){payAmt=bl;payInPd=dueB<pd;payNx=dl(dueC);payFc=dkey(billed[billed.length-1].close)}
       else if(cur.left>0.5){payAmt=cur.left;payInPd=dueC<pd;const nxCl=s.closeFor(new Date(cur.close.getFullYear(),cur.close.getMonth(),cur.close.getDate()+1));payNx=dl(s.dueFor(nxCl));payFc=dkey(cur.close)}
     }
     const ckey="card:"+c.id,copen=S.payOpen===ckey;
+    const biRows=bi.length?`<div class="list" style="margin-top:2px">${bi.map(i=>`<div class="item" style="padding:7px 0"><div class="grow"><div class="t small">${esc(i.name.replace(/\s*\(.*$/,""))}</div><div class="s" style="font-size:12.5px">ผ่อนบนบัตร · ครบ ${dl(i.due)}</div></div><span class="amt num small">${baht2(i.a)}</span><button type="button" class="paybtn" data-pay="${esc(i.key)}" data-amt="${i.a}" data-name="${esc(i.name.replace(/\s*\(.*$/,""))}" data-pcat="หนี้/ผ่อน" data-acct="${esc(i.acct)}" data-date="${esc(i.date)}">จ่ายแล้ว</button></div>`).join("")}</div>`:"";
     return `<div class="cardbox"><div class="hd"><b>${esc(c.name)}</b><span style="display:flex;gap:6px;align-items:center">${s.has?`<span class="cyc">ตัด ${c.closeDay} · ครบ ${c.dueDay}</span>`:""}${payAmt>0.5?`<button type="button" class="paybtn" data-cardopen="${esc(ckey)}">${copen?"ปิด":"จ่ายบิล"}</button>`:""}</span></div>${body}
-    ${copen&&payAmt>0.5?cardPayBox(c.id,payAmt,payNx,payInPd,payFc):""}
+    ${copen&&payAmt>0.5?cardPayBox(c.id,payAmt,payNx,payInPd,payFc):""}${biRows}
     ${(bi.length||ci.length||onCard.length)?`<button type="button" class="cmore" data-cmore="${esc(c.id)}">${S.cmore?.[c.id]?"ซ่อน ▴":"ยอดนี้มีอะไรบ้าง ▾"}</button>`:""}
     ${S.cmore?.[c.id]&&(bi.length||ci.length)?`<div class="subline">รวมผ่อน: ${[...bi,...ci].map(i=>esc(i.name.replace(/\s*\(.*$/,""))+" "+baht2(i.a)).join(" · ")}</div>`:""}
     ${S.cmore?.[c.id]&&onCard.length?`<div class="subline">รายเดือน: ${onCard.map(x=>esc(x.name)).join(", ")} · ${baht2(onCard.reduce((a,x)=>a+ +x.amount,0))}/เดือน</div>`:""}</div>`}).join(""):`<div class="empty">ยังไม่มีบัตร เพิ่มได้ในตั้งค่า</div>`;
@@ -902,22 +903,29 @@ function render(){
   $("planBox").innerHTML=`<div class="small"><b>แบ่งเงินเดือนตามแผน</b><br><span class="muted">${started?(planDone?"เดือนนี้แบ่งแล้ว":"รวม "+baht(planTotal)):"เริ่ม "+mLabel(S.cfg.planStart)}</span></div>
   <button class="ghost" id="planBtn" ${(!started||planDone)?"disabled":""}>${planDone?"แบ่งแล้ว":"แบ่งเงิน"}</button>`;
 
-  /* categories (own share; friend refunds reduce subscriptions) */
-  const isMonth=x=>x.date?.startsWith(mk);
-  const byCat={};
-  S.tx.filter(x=>x.type==="out"&&isMonth(x)&&!(x.key&&!x.key.startsWith("sub-"))).forEach(x=>{const own=x.split?x.amount/2:+x.amount;const k=x.cat||"อื่นๆ";byCat[k]=(byCat[k]||0)+own});
-  S.tx.filter(x=>x.type==="in"&&isMonth(x)&&x.key?.startsWith("back-")).forEach(x=>{byCat["สมัครสมาชิก"]=(byCat["สมัครสมาชิก"]||0)-x.amount});
+  /* categories (own share; friend refunds reduce subscriptions; supports viewing previous months) */
+  const calcCat=m=>{
+    const mOut={};
+    S.tx.filter(x=>x.type==="out"&&x.date?.startsWith(m)&&!(x.key&&!x.key.startsWith("sub-"))).forEach(x=>{const own=x.split?x.amount/2:+x.amount;const k=x.cat||"อื่นๆ";mOut[k]=(mOut[k]||0)+own});
+    S.tx.filter(x=>x.type==="in"&&x.date?.startsWith(m)&&x.key?.startsWith("back-")).forEach(x=>{mOut["สมัครสมาชิก"]=(mOut["สมัครสมาชิก"]||0)-x.amount});
+    return mOut;
+  };
   const bud=S.cfg.catBudget||{};
-  const names=[...new Set([...Object.keys(byCat).filter(k=>byCat[k]>0.5),...Object.keys(bud).filter(k=>+bud[k]>0)])];
+  const curByCat=calcCat(mk),curTot=Object.values(curByCat).reduce((s,v)=>s+Math.max(0,v),0);
+  $("monthOut").textContent=baht(curTot);
+  $("monthStat").hidden=curTot<0.5;
+  const catOff=Math.min(0,Math.max(-12,S.catOff||0));S.catOff=catOff;
+  const cmk=mkey(new Date(t.getFullYear(),t.getMonth()+catOff,1));
+  const byCat=catOff===0?curByCat:calcCat(cmk);
+  const names=[...new Set([...Object.keys(byCat).filter(k=>byCat[k]>0.5),...(catOff===0?Object.keys(bud).filter(k=>+bud[k]>0):[])])];
   const rowsC=names.map(k=>({k,v:Math.max(0,byCat[k]||0),b:+bud[k]||0})).sort((x,y)=>(y.b?y.v/y.b:-1)-(x.b?x.v/x.b:-1)||y.v-x.v);
   const maxV=Math.max(1,...rowsC.filter(r=>!r.b).map(r=>r.v)),tot=rowsC.reduce((s,r)=>s+r.v,0);
-  $("monthOut").textContent=baht(tot);
-  $("monthStat").hidden=tot<0.5;
-  setBdg("bdg-cats",tot>0.5?baht(tot):"");
-  $("catTitle").textContent=mLabel(mk)+" ใช้ไปกับอะไร";
-  $("cats2").innerHTML=rowsC.length?rowsC.map(r=>{const p=r.b?r.v/r.b:0,cls=r.b?(p>1?"over":p>.8?"near":""):"";
+  setBdg("bdg-cats",curTot>0.5?baht(curTot):"");
+  $("catTitle").textContent=mLabel(cmk)+" ใช้ไปกับอะไร";
+  const catNav=`<div class="calh" style="margin-bottom:6px"><button type="button" class="ghost" data-catoff="-1" ${catOff<=-12?"disabled":""} aria-label="เดือนก่อน">‹</button><div class="calh-mid"><b>${mLabel(cmk)}</b>${catOff<0?`<button type="button" class="caltdy" data-catoff="0">เดือนนี้</button>`:""}</div><button type="button" class="ghost" data-catoff="1" ${catOff>=0?"disabled":""} aria-label="เดือนถัดไป">›</button></div>`;
+  $("cats2").innerHTML=catNav+(rowsC.length?rowsC.map(r=>{const p=r.b?r.v/r.b:0,cls=r.b?(p>1?"over":p>.8?"near":""):"";
     return `<div class="cat"><span>${esc(r.k)}</span><div class="track"><i class="${cls}" style="width:${r.b?Math.min(100,p*100):r.v/maxV*100}%"></i></div><span class="amt num">${baht(r.v)}${r.b?`<span class="muted small"> / ${baht(r.b)}</span>`:""}</span></div>`}).join("")
-    +`<div class="note">รวม ${baht(tot)} · ไม่รวมงวดหนี้</div>`:`<div class="empty">เดือนนี้ยังไม่ได้จดรายจ่าย</div>`;
+    +`<div class="note">รวม ${baht(tot)} · ไม่รวมงวดหนี้</div>`:`<div class="empty">เดือนนี้ยังไม่ได้จดรายจ่าย</div>`);
 
   renderHistory();
   renderSelects();renderCats();renderQuick();renderDrink();renderTrips();renderWish();renderHH();renderBall();
@@ -1061,7 +1069,7 @@ $("settings").addEventListener("change",e=>{if(e.target.id&&!e.target.id.startsW
 $("saveBarBtn").addEventListener("click",()=>$("settings").requestSubmit());
 $("settings").addEventListener("click",async e=>{
   const rmc=e.target.dataset.rmcat;if(rmc){if(!e.target.classList.contains("confirm")){e.target.classList.add("confirm");e.target.textContent="ยืนยันลบ";return}
-    await S.db.doc("config/main").update({customCats:(S.cfg.customCats||[]).filter(k=>k!==rmc)});toast("ลบหมวด "+rmc+" แล้ว");return}
+    const nc=(S.cfg.customCats||[]).filter(k=>k!==rmc);await S.db.doc("config/main").update({customCats:nc});S.cfg.customCats=nc;readDraftInputs();renderSettings();toast("ลบหมวด "+rmc+" แล้ว");return}
   const id=e.target.id,rc=e.target.dataset.rmcard,rs=e.target.dataset.rmsub;
   if(id==="dImport"){$("drinkImport").click();return}
   if(id==="addCard"){readDraftInputs();getDraft().cards.push({id:"c"+Date.now().toString(36),name:"บัตรใหม่",closeDay:0,dueDay:0,payFrom:defAcct()});markSetDirty();renderSettings()}
@@ -1213,8 +1221,10 @@ document.addEventListener("click",async e=>{
     toast("แบ่งเงินเข้ากระเป๋าแล้ว");return}
   const del=e.target.closest("[data-del]");
   if(del){
-    if(!del.classList.contains("confirm")){del.classList.add("confirm");del.textContent="ยืนยันลบ";setTimeout(()=>{if(del.isConnected){del.classList.remove("confirm");del.textContent="ลบ"}},3000);return}
-    del.disabled=true;await S.db.collection("tx").doc(del.dataset.del).delete();toast("ลบแล้ว")}
+    if(!del.classList.contains("confirm")){const origTxt=del.textContent;del.classList.add("confirm");del.textContent="ยืนยันลบ";setTimeout(()=>{if(del.isConnected){del.classList.remove("confirm");del.textContent=origTxt}},3000);return}
+    const id=del.dataset.del,prev=S.tx.find(x=>x.id===id);
+    del.disabled=true;await S.db.collection("tx").doc(id).delete();if(S.editId===id)S.editId=null;
+    toast("ลบแล้ว",prev?async()=>{const{id:_id,...rest}=prev;await S.db.collection("tx").doc(id).set(rest);toast("กู้คืนรายการแล้ว")}:null)}
 });
 $("via").addEventListener("change",layout);
 
@@ -1425,10 +1435,10 @@ function prefill(it){
 }
 function renderReview(){
   const box=$("slipReview"),its=S.slipItems;box.hidden=!its.length;if(!its.length){box.innerHTML="";return}
-  const cats=allOut();
+  const cats=allOut(),acs=accts();
   box.innerHTML=its.map((it,i)=>`<div class="rv-card"><input type="checkbox" data-rv="${i}"${it.on?" checked":""} aria-label="เลือกรายการ"><div class="rv-body">
     <div class="rv-top"><input class="rv-in" data-rvp="${i}" value="${esc(it.payee)}" placeholder="ชื่อร้าน/โน้ต"><input class="rv-in num" data-rva="${i}" inputmode="decimal" value="${esc(String(it.amount))}" aria-label="ยอดเงิน"></div>
-    <div class="rv-bot"><span class="small muted">${dLabel(it.date)}</span>${it.type==="xfer"?`<span class="small muted">ย้าย ${esc(acctShort(it.from))} → ${esc(acctShort(it.to))}</span>`:`<select class="rv-sel" data-rvc="${i}">${cats.map(c=>`<option${c===it.cat?" selected":""}>${esc(c)}</option>`).join("")}</select><span class="small muted">${esc(acctShort(it.from))}</span>`}${it.dup?'<span class="tag split">ซ้ำ</span>':""}</div>
+    <div class="rv-bot"><input type="date" class="rv-sel" data-rvd="${i}" value="${esc(it.date)}" aria-label="วันที่">${it.type==="xfer"?`<span class="small muted">ย้าย ${esc(acctShort(it.from))} → ${esc(acctShort(it.to))}</span>`:`<select class="rv-sel" data-rvc="${i}">${cats.map(c=>`<option${c===it.cat?" selected":""}>${esc(c)}</option>`).join("")}</select><select class="rv-sel" data-rvf="${i}" aria-label="บัญชี">${acs.map(a=>`<option value="${esc(a.id)}"${a.id===it.from?" selected":""}>${esc(acctShort(a.id))}</option>`).join("")}</select>`}${it.dup?'<span class="tag split">ซ้ำ</span>':""}</div>
   </div></div>`).join("")
    +`<div class="acts"><button type="button" class="ghost" id="rvCancel">ยกเลิก</button><button type="button" class="paybtn" id="rvSave">บันทึกที่เลือก (${its.filter(x=>x.on).length})</button></div>`;
 }
@@ -1438,9 +1448,11 @@ $("slipReview").addEventListener("input",e=>{
   if(a!==undefined){const v=num(e.target.value);if(v>0)S.slipItems[+a].amount=v}
 });
 $("slipReview").addEventListener("change",e=>{
-  const i=e.target.dataset.rv,c=e.target.dataset.rvc;
+  const i=e.target.dataset.rv,c=e.target.dataset.rvc,d=e.target.dataset.rvd,f=e.target.dataset.rvf;
   if(i!==undefined){S.slipItems[+i].on=e.target.checked;renderReview()}
   if(c!==undefined)S.slipItems[+c].cat=e.target.value;
+  if(d!==undefined&&e.target.value)S.slipItems[+d].date=e.target.value;
+  if(f!==undefined)S.slipItems[+f].from=e.target.value;
 });
 $("slipReview").addEventListener("click",async e=>{
   if(e.target.id==="rvCancel"){S.slipItems=[];renderReview();slipMsg("เลือกได้หลายรูป");return}
@@ -1497,7 +1509,7 @@ function calEvents(y,m){
   const ev={},keys=paidKeys(),mk=`${y}-${pad(m+1)}`,last=new Date(y,m+1,0).getDate();
   const add=(d,x)=>{if(d>=1&&d<=last)(ev[d]=ev[d]||[]).push(x)};
   for(const s of (S.cfg.subs||[])) if(+s.day){const d=dayIn(y,m,+s.day).getDate();add(d,{k:"sub",s,name:s.name,a:+s.amount,card:isCard(s.via),via:viaName(s.via),done:keys.has("sub-"+s.id+":"+mk),key:"sub-"+s.id+":"+mk,cat:"สมัครสมาชิก",acct:acctOf(s.via),date:dkey(dayIn(y,m,+s.day))})}
-  for(const d of S.cfg.debts) for(const i of d.installments) if(i.m===mk&&d.dueDay){add(instDue(d,i).getDate(),{k:"debt",name:d.name.replace(/\s*\(.*$/,""),a:+i.a,via:d.onCard?cardName(d.onCard):d.via||"",done:keys.has(d.id+":"+i.m),key:d.onCard?null:d.id+":"+i.m,cat:"หนี้/ผ่อน",acct:acctOf(d.payFrom),date:dkey(instDue(d,i))})}
+  for(const d of S.cfg.debts) for(const i of d.installments) if(i.m===mk&&d.dueDay){add(instDue(d,i).getDate(),{k:"debt",name:d.name.replace(/\s*\(.*$/,""),a:+i.a,via:d.onCard?cardName(d.onCard):d.via||"",done:keys.has(d.id+":"+i.m),key:d.id+":"+i.m,cat:"หนี้/ผ่อน",acct:acctOf(d.payFrom),date:dkey(instDue(d,i))})}
   for(const c of cardsOf()){
     if(+c.closeDay)add(dayIn(y,m,+c.closeDay).getDate(),{k:"cut",name:"ตัดรอบ "+c.name});
     const st=cardState(c),pd=nextPayday();if(st.has)for(const s of st.stmts)if(s.due.getFullYear()===y&&s.due.getMonth()===m&&s.left>0.5){
@@ -1575,8 +1587,8 @@ function renderDrink(){
   const list=[...dItems(mk)].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,40);
   const late=t.getDate()>=new Date(t.getFullYear(),t.getMonth()+1,0).getDate()-3;
   const dOpen=!!foldState().dk;
-  el.innerHTML=`${old.map(x=>`<div class="warnline">ค้าง${esc(x.name)} ${baht2(x.a)}</div>`).join("")}
-  <div class="dtop"><button type="button" class="dplus" id="dPlus"><b>+1 ${esc(c.name)}</b><span>${esc(c.store)} · ${baht2(c.price)} · วันนี้ ${dItems(mk).filter(e=>e.d===tk).length} แก้ว</span></button>
+  el.innerHTML=`${old.map(x=>`<div class="dfoot"><span class="warnline">ค้าง${esc(x.name)} ${baht2(x.a)}</span><button type="button" class="paybtn" data-drinkpay="${esc(x.m)}">จ่ายแล้ว</button></div>`).join("")}
+  <div class="dtop"><button type="button" class="dplus" id="dPlus"><b>+1 ${esc(c.name)}</b><span>${esc(c.store)} · ${baht2(c.price)} · วันนี้ ${dItems(mk).filter(e=>e.d===tk).reduce((a,e)=>a+(+e.q||1),0)} แก้ว</span></button>
   <div class="dsum"><span class="small muted">${mLabel(mk)} ค้าง</span><b>${baht2(owedNow)}</b><span class="small muted">${dCups(mk)} แก้ว</span></div></div>
   ${late&&owedNow>0.5&&!dOpen?`<div class="dfoot"><span class="warnline">ใกล้สิ้นเดือน</span><button type="button" class="paybtn" data-drinkpay="${mk}">จ่ายแล้ว ${baht2(owedNow)}</button></div>`:""}
   <button type="button" class="dmini" data-hfold="dk"><span>${dOpen?"ซ่อนรายละเอียด":"เลือกวันอื่น · ดูรายการ · จ่าย"}</span><span>${dOpen?"▴":"▾"}</span></button>
@@ -1702,7 +1714,8 @@ function renderWish(){
     if(!o.ok)return`<div class="wplan bad">⚠ เงินเหลือยังไม่พอใน 3 ปี ลองผ่อนหรือลดความสำคัญของชิ้นอื่น</div>`;
     const t=o.pl.type==="inst"?`ผ่อน ${o.costs.length} ด. <b>${baht(Math.ceil(o.per))}</b>/เดือน · ${mLabel(o.start)}–${mLabel(o.end)}`:`ซื้อสดได้ตั้งแต่ <b>${mLabel(o.start)}</b>`;
     return`<div class="wplan">📅 ${t}</div>${o.alt?`<div class="wplan alt">💡 ผ่อน 6 ด. ${baht(Math.ceil(o.alt.per))}/เดือน เริ่มได้ ${mLabel(o.alt.start)} (ยังไม่รวมดอก)</div>`:""}`};
-  const row=w=>`<div class="wrow">${w.image?`<img class="wimg" src="${w.image}" alt="">`:`<div class="wimg">🎁</div>`}<div class="grow"><div style="font-weight:600">${esc(w.name)}</div><div class="small muted"><span class="num">${baht(+w.price||0)}</span> · <span class="wpri">${w.bought?"ซื้อแล้ว":wStars(w.priority)}</span>${w.note?" · "+esc(w.note):""}</div>${planLine(w)}<div class="wact">${w.bought?`<button type="button" data-wundo="${w.id}">ยังไม่ซื้อ</button>`:`<button type="button" class="ok" data-wbuy="${w.id}">ซื้อแล้ว</button>`}<button type="button" data-wedit="${w.id}">แก้</button>${w.link?`<a class="wbtn" href="${esc(w.link)}" target="_blank" rel="noopener">ลิงก์ ↗</a>`:""}<button type="button" data-wdel="${w.id}">ลบ</button></div></div></div>`;
+  const safeUrl=u=>{u=String(u||"").trim();return u?(/^https?:\/\//i.test(u)?u:"https://"+u):""};
+  const row=w=>`<div class="wrow">${w.image?`<img class="wimg" src="${w.image}" alt="">`:`<div class="wimg">🎁</div>`}<div class="grow"><div style="font-weight:600">${esc(w.name)}</div><div class="small muted"><span class="num">${baht(+w.price||0)}</span> · <span class="wpri">${w.bought?"ซื้อแล้ว":wStars(w.priority)}</span>${w.note?" · "+esc(w.note):""}</div>${planLine(w)}<div class="wact">${w.bought?`<button type="button" data-wundo="${w.id}">ยังไม่ซื้อ</button>`:`<button type="button" class="ok" data-wbuy="${w.id}">ซื้อแล้ว</button>`}<button type="button" data-wedit="${w.id}">แก้</button>${w.link?`<a class="wbtn" href="${esc(safeUrl(w.link))}" target="_blank" rel="noopener">ลิงก์ ↗</a>`:""}<button type="button" data-wdel="${w.id}">ลบ</button></div></div></div>`;
   const wb=document.querySelector('[data-pview="wish"]');if(wb)wb.textContent="🎁 อยากได้"+(open.length?" ("+open.length+")":"");
   let h="";
   if(S.wBuy){const w=(S.wish||[]).find(x=>x.id===S.wBuy),d=S.wBuyD;
@@ -1827,7 +1840,18 @@ $("trips").addEventListener("click",async e=>{
 /* edit an entry in history */
 function editBox(x){
   const cats=x.type==="out"?allOut():x.type==="in"?IN_CATS:null;
-  return `<div class="review editbox" style="margin:4px 0 8px"><div class="fgrid"><div class="field"><label for="e_amt">จำนวน</label><input id="e_amt" inputmode="decimal" value="${+x.amount}"></div><div class="field"><label for="e_date">วันที่</label><input id="e_date" type="date" value="${esc(x.date)}"></div>${cats?`<div class="field"><label for="e_cat">หมวด</label><select id="e_cat">${[...new Set([...cats,x.cat||"อื่นๆ"])].map(c=>`<option${c===x.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`:""}</div><div class="field" style="margin-top:8px"><label for="e_note">โน้ต</label><input id="e_note" value="${esc(x.note||"")}" placeholder="เช่น ค่าเสื้อ, ของขวัญแม่"></div><div class="acts"><button type="button" class="del" data-del="${esc(x.id)}" style="margin-right:auto">ลบรายการนี้</button><button type="button" class="ghost" data-ecancel="1">ยกเลิก</button><button type="button" class="paybtn" data-esave="${esc(x.id)}">บันทึก</button></div></div>`;
+  let viaField="";
+  if(x.type==="out"){
+    const cur=x.method==="card"?txCard(x):acctOf(x.account);
+    const ao=accts().map(a=>`<option value="${esc(a.id)}"${cur===a.id?" selected":""}>${esc(a.name)}</option>`).join("");
+    const co=cardsOf().map(c=>`<option value="${esc(c.id)}"${cur===c.id?" selected":""}>${esc(c.name)}</option>`).join("");
+    viaField=`<div class="field"><label for="e_via">จ่ายด้วย</label><select id="e_via"><optgroup label="บัญชี/เงินสด">${ao}</optgroup>${co?`<optgroup label="บัตรเครดิต">${co}</optgroup>`:""}</select></div>`;
+  }else if(["in","cardpay","partnerback","adjust"].includes(x.type)){
+    const cur=acctOf(x.account);
+    const ao=accts().map(a=>`<option value="${esc(a.id)}"${cur===a.id?" selected":""}>${esc(a.name)}</option>`).join("");
+    viaField=`<div class="field"><label for="e_via">บัญชี</label><select id="e_via">${ao}</select></div>`;
+  }
+  return `<div class="review editbox" style="margin:4px 0 8px"><div class="fgrid"><div class="field"><label for="e_amt">จำนวน</label><input id="e_amt" inputmode="decimal" value="${+x.amount}"></div><div class="field"><label for="e_date">วันที่</label><input id="e_date" type="date" value="${esc(x.date)}"></div>${cats?`<div class="field"><label for="e_cat">หมวด</label><select id="e_cat">${[...new Set([...cats,x.cat||"อื่นๆ"])].map(c=>`<option${c===x.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`:""}${viaField}</div><div class="field" style="margin-top:8px"><label for="e_note">โน้ต</label><input id="e_note" value="${esc(x.note||"")}" placeholder="เช่น ค่าเสื้อ, ของขวัญแม่"></div><div class="acts"><button type="button" class="del" data-del="${esc(x.id)}" style="margin-right:auto">ลบรายการนี้</button><button type="button" class="ghost" data-ecancel="1">ยกเลิก</button><button type="button" class="paybtn" data-esave="${esc(x.id)}">บันทึก</button></div></div>`;
 }
 $("history").addEventListener("click",async e=>{
   if(e.target.closest("[data-hmore]")){S.histN=(S.histN||15)+30;render();return}
@@ -1836,6 +1860,11 @@ $("history").addEventListener("click",async e=>{
   const sv=e.target.closest("[data-esave]");if(!sv)return;
   const a=num($("e_amt").value);if(a<=0)return toast("ใส่จำนวนเงินก่อน");
   const up={amount:a,date:$("e_date").value||dkey(today()),note:$("e_note").value.trim()};if($("e_cat"))up.cat=$("e_cat").value;
+  if($("e_via")){
+    const orig=S.tx.find(t=>t.id===sv.dataset.esave),v=$("e_via").value;
+    if(orig?.type==="out"){const card=isCard(v);up.method=card?"card":"cash";up.cardId=card?v:null;up.account=card?null:v}
+    else up.account=v;
+  }
   sv.disabled=true;try{await S.db.doc("tx/"+sv.dataset.esave).update(up);S.editId=null;toast("แก้ไขแล้ว")}catch(_){sv.disabled=false;toast("แก้ไม่สำเร็จ ลองอีกครั้ง")}
 });
 
@@ -1885,7 +1914,7 @@ function renderBall(){
   const sm=m=>{const l=L.filter(x=>x.date.startsWith(m)),s=l.reduce((a,x)=>a+ +x.amount,0);return{n:l.length,s}};
   const c=sm(mk),p=sm(pm);
   const bb=$("bdg-ball");if(bb){bb.textContent=c.n?c.n+" ครั้ง · "+baht(c.s):"";bb.hidden=!c.n}
-  setOpts($("ball_via"),accts().filter(a=>a.id!=="make").map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(""),"kbank");
+  setOpts($("ball_via"),accts().filter(a=>a.id!=="make").map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(""),defAcct());
   const off=S.ballOff||0,sel=S.ballSel||(S.ballSel=new Set()),tk=dkey(t),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)+off*7),have=new Set(L.map(x=>x.date));
   $("ballWk").textContent=off===0?"อาทิตย์นี้":off===-1?"อาทิตย์ที่แล้ว":dLabel(dkey(mon))+" – "+dLabel(dkey(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6)));
   $("ballNext").disabled=off>=0;
@@ -1940,7 +1969,7 @@ async function saveFile(name,text){
 async function bkCollect(){
   const out={format:"wallet-backup",version:1,at:new Date().toISOString()};
   const c=await S.db.doc("config/main").get();out.config=c.exists?c.data():null;
-  for(const n of ["tx","drinks","wish"]){const q=await S.db.collection(n).limit(1000).get();out[n]=q.docs.map(d=>({id:d.id,data:d.data()}))}
+  for(const n of ["tx","drinks","wish"]){const q=await S.db.collection(n).get();out[n]=q.docs.map(d=>({id:d.id,data:d.data()}))}
   return out}
 $("bkExport").addEventListener("click",async e=>{const b=e.currentTarget;if(!S.db)return;b.disabled=true;
   try{toast("กำลังรวมข้อมูล...");const o=await bkCollect(),ok=await saveFile("wallet-backup-"+dkey(today())+".json",JSON.stringify(o));toast(ok?`สำรองแล้ว ${o.tx.length} รายการ`:"ยกเลิกการบันทึก")}
@@ -1963,7 +1992,7 @@ if(window.FB){$("fbOnly").hidden=false;$("fbLogout").addEventListener("click",()
     let j;try{j=JSON.parse(await f.text());if(j.format!=="wallet-backup")throw 0}catch(_){toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป");return}
     try{
       toast("กำลังตรวจข้อมูล...");const ex={};let n=0;
-      for(const c of ["tx","drinks","wish"]){const ids=new Set((j[c]||[]).map(x=>x.id));const snap=await S.db.collection(c).limit(1000).get();ex[c]=snap.docs.map(d=>d.id).filter(id=>!ids.has(id));n+=ex[c].length}
+      for(const c of ["tx","drinks","wish"]){const ids=new Set((j[c]||[]).map(x=>x.id));const snap=await S.db.collection(c).get();ex[c]=snap.docs.map(d=>d.id).filter(id=>!ids.has(id));n+=ex[c].length}
       S.bkFile=j;S.bkExtra=ex;
       bkBox.hidden=false;
       bkBox.innerHTML=`<div><b>ไฟล์สำรองมี ${(j.tx||[]).length} รายการจด</b></div><div class="small muted">ในแอปนี้มี ${n} รายการที่ไม่อยู่ในไฟล์ (เช่น รายการที่ลงเพิ่มหรือค้างอยู่)</div>`
@@ -2047,6 +2076,7 @@ $("dateChips").addEventListener("click",e=>{const b=e.target.closest("[data-dpic
 $("date").addEventListener("change",()=>{if($("date").value){S.dOpen=false;renderDate()}});
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-fcdet]")){S.fcDetail=!S.fcDetail;render();return}
+  const co=e.target.closest("[data-catoff]");if(co){const v=+co.dataset.catoff;S.catOff=v===0?0:Math.min(0,Math.max(-12,(S.catOff||0)+v));render();return}
   const cm=e.target.closest("[data-cmore]");if(cm){S.cmore=S.cmore||{};S.cmore[cm.dataset.cmore]=!S.cmore[cm.dataset.cmore];render();return}
   const ts=e.target.closest("[data-tsec]");if(ts){S[ts.dataset.tsec]=!S[ts.dataset.tsec];renderTrips();renderWish();return}
 });
@@ -2071,10 +2101,8 @@ setType("out");
   },err=>{clearTimeout(timer);$("status").hidden=false;$("status").textContent="โหลดข้อมูลไม่ได้ ("+err.code+")"});
   db.collection("drinks").limit(200).onSnapshot(s=>{const o={};s.docs.forEach(d=>{o[d.id]=Array.isArray(d.data().items)?d.data().items:[]});S.drinks=o;scheduleRender()},()=>{});
   db.collection("wish").limit(300).onSnapshot(s=>{S.wish=s.docs.map(d=>({id:d.id,...d.data()}));scheduleRender()},()=>{});
-  snap(db.collection("tx").limit(1000),s=>{
+  snap(db.collection("tx"),s=>{
     S.tx=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)S.txLoaded=true;done();scheduleRender();
   },err=>{$("status").hidden=false;$("status").textContent="โหลดรายการไม่ได้ ("+err.code+")"});
 })();
-</script>
-();
 </script>
