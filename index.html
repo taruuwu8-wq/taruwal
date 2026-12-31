@@ -362,6 +362,13 @@ button:active:not(:disabled){transform:scale(.97)}
 .ps-card .t{font-weight:600;font-size:14.5px}
 .ps-card .s{font-size:12.5px;color:var(--muted)}
 .ps-card .v{font-family:var(--f-num);font-size:17px;font-weight:700;white-space:nowrap}
+.ksplit{display:flex;flex-direction:column;gap:8px}
+.ksplit.neg{border-color:var(--bad)}.ksplit.tight{border-color:var(--warn)}
+.ks-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ks-hd b{font-size:15.5px}
+.hacct.zero-t{background:rgba(255,255,255,.12);border:1px dashed rgba(255,255,255,.45);font-size:12px;padding:6px 10px;opacity:.9}
+.txseg{margin-bottom:-4px}
+.due-ok{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:600}
 @media (prefers-reduced-motion:no-preference){
   .panel,.hero,.forecast,.alert,.fold>summary{transition:box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
 }
@@ -395,7 +402,17 @@ button:active:not(:disabled){transform:scale(.97)}
     </div>
     <div class="panel adjbox" id="adjBox" hidden></div>
 
-    <div class="forecast" id="forecast"></div>
+    <div class="panel ksplit" id="forecast">
+      <div class="ks-hd">
+        <b>🏦 แบ่งกระเป๋า K-ePocket</b>
+        <div class="theme-seg" id="splitModeSeg" role="group" aria-label="โหมดแบ่งกระเป๋า">
+          <button type="button" data-splitmode="now" aria-pressed="true">ตอนนี้</button>
+          <button type="button" data-splitmode="next" aria-pressed="false">เดือนหน้า</button>
+        </div>
+      </div>
+      <div id="splitNow"></div>
+      <div id="paydaySplit" hidden></div>
+    </div>
     <div class="panel wkbud" id="wkBud" hidden></div>
 
     <section id="dueSec">
@@ -412,6 +429,10 @@ button:active:not(:disabled){transform:scale(.97)}
       </div>
     </details>
 
+    <div class="seg txseg" id="txModeSeg" role="group" aria-label="โหมดรายการ">
+      <button type="button" data-txmode="hist" aria-pressed="true">📋 ประวัติล่าสุด</button>
+      <button type="button" data-txmode="add" aria-pressed="false">➕ จดเอง</button>
+    </div>
     <section id="addSec">
       <div class="wkmini" id="wkMini" hidden></div>
       <div class="qrow" id="quick" hidden></div>
@@ -441,23 +462,20 @@ button:active:not(:disabled){transform:scale(.97)}
       </form>
     </section>
 
-    <div class="sec-lbl" id="moneyFinLbl">บิลและการเงิน</div>
+    <div class="sec-lbl" id="moneyFinLbl">บิลและสรุปใช้จ่าย</div>
     <details class="fold" id="f-cards" open><summary><span class="stitle">💳 บัตรและหนี้ผ่อน</span><span class="fbadge" id="bdg-cards" hidden></span></summary>
       <div class="panel" id="cards"></div>
       <div class="panel" id="debts" style="margin-top:10px"></div>
     </details>
-    <details class="fold" id="f-split"><summary><span class="stitle">🏦 แผนแยกเงินเข้า K-ePocket</span><span class="fbadge" id="bdg-split" hidden></span></summary>
-      <div class="panel" id="paydaySplit"></div>
+    <details class="fold" id="f-cats" open><summary><span class="stitle" id="catTitle">📊 เดือนนี้ใช้ไปกับอะไร</span><span class="fbadge" id="bdg-cats" hidden></span></summary>
+      <div class="panel" id="cats2"></div>
     </details>
     <details class="fold" id="f-subs"><summary><span class="stitle">🔁 รายจ่ายรายเดือน</span><span class="fbadge" id="bdg-subs" hidden></span></summary>
       <div class="panel list" id="subs"></div>
     </details>
-    <details class="fold" id="f-cats"><summary><span class="stitle" id="catTitle">📊 เดือนนี้ใช้ไปกับอะไร</span><span class="fbadge" id="bdg-cats" hidden></span></summary>
-      <div class="panel" id="cats2"></div>
-    </details>
 
     <div class="sec-lbl" id="moneyDailyLbl">จดเสริม</div>
-    <details class="fold" id="f-drink" open><summary><span class="stitle">🧋 ค่าน้ำ</span><span class="fbadge" id="bdg-drink" hidden></span></summary>
+    <details class="fold" id="f-drink"><summary><span class="stitle">🧋 ค่าน้ำ</span><span class="fbadge" id="bdg-drink" hidden></span></summary>
       <div class="panel drink" id="drink"></div>
       <input type="file" id="drinkImport" accept=".json,application/json" hidden>
     </details>
@@ -481,7 +499,7 @@ button:active:not(:disabled){transform:scale(.97)}
       <div class="panel" id="trips"></div>
     </details>
 
-    <details class="fold" id="f-hist"><summary><span class="stitle">รายการล่าสุด</span><span class="fbadge" id="bdg-hist" hidden></span></summary>
+    <details class="fold solo" id="f-hist" open><summary><span class="stitle">รายการล่าสุด</span><span class="fbadge" id="bdg-hist" hidden></span></summary>
       <div class="panel">
         <div class="hist-ctrl" id="histCtrl">
           <div class="hist-q"><input id="histQ" type="search" placeholder="ค้นหาโน้ต, หมวด..." autocomplete="off" aria-label="ค้นหารายการ"><button type="button" class="qclr" id="histQClr" aria-label="ล้างคำค้น" hidden>✕</button></div>
@@ -523,9 +541,8 @@ button:active:not(:disabled){transform:scale(.97)}
       </details>
       <form class="settings" id="settings" novalidate></form>
     </details>
-    <details class="fold solo" id="backupBox" open><summary>สำรองข้อมูล</summary>
+    <details class="fold" id="backupBox"><summary><span class="stitle">💾 สำรองข้อมูล &amp; ออกจากระบบ</span></summary>
       <div class="panel">
-        <div style="font-weight:700;font-size:17px">💾 สำรองข้อมูล</div>
         <div class="note">ดาวน์โหลดข้อมูลทั้งหมด (รายการ บัญชี หนี้ ค่าน้ำ) เป็นไฟล์เดียว เก็บไว้ในที่ปลอดภัย แนะนำเดือนละครั้ง</div>
         <button type="button" class="primary" id="bkExport" style="margin-top:8px">ดาวน์โหลดไฟล์สำรอง</button>
         <div id="fbOnly" hidden style="margin-top:14px;display:grid;gap:8px">
@@ -542,8 +559,8 @@ button:active:not(:disabled){transform:scale(.97)}
 </div>
 <nav class="tabs" id="tabs" aria-label="เมนู">
   <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>หน้าหลัก</button>
-  <button data-tab="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></svg>จด</button>
-  <button data-tab="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.500"/><path d="M3 10h18M16 14.500h2"/></svg>บัญชี</button>
+  <button data-tab="add"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>รายการ</button>
+  <button data-tab="money"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.500"/><path d="M3 10h18M16 14.500h2"/></svg>บิล</button>
   <button data-tab="plan"><svg viewBox="0 0 24 24"><path d="M3 15 21 8l-3 9-5-2-2 4-1-5z"/></svg>ทริป</button>
   <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>ตั้งค่า</button>
 </nav>
@@ -735,7 +752,10 @@ function render(){
   const {ac,totalCash}=compute(),keys=paidKeys(),t=today(),mk=mkey(t),pd=nextPayday();
   $("today").textContent=dl(t)+" "+(t.getFullYear()+543);
   $("mainBal").textContent=baht(totalCash);
-  $("accts").innerHTML=accts().map(a=>`<button type="button" class="hacct${a.id==="cash"?" cash":""}" data-adj="${esc(a.id)}" aria-expanded="${S.adjOpen===a.id}" aria-label="ปรับยอด ${esc(acctShort(a.id))}"><span>${esc(acctShort(a.id))}<i class="he" aria-hidden="true">✎</i></span><b class="num">${baht2(ac[a.id]||0)}</b></button>`).join("");
+  const allAc=accts(),actAc=allAc.filter(a=>Math.abs(ac[a.id]||0)>=0.5||S.adjOpen===a.id),zeroAc=allAc.filter(a=>!actAc.includes(a));
+  const showAc=(S.showZeroAccts||!actAc.length)?allAc:actAc;
+  $("accts").innerHTML=showAc.map(a=>`<button type="button" class="hacct${a.id==="cash"?" cash":""}" data-adj="${esc(a.id)}" aria-expanded="${S.adjOpen===a.id}" aria-label="ปรับยอด ${esc(acctShort(a.id))}"><span>${esc(acctShort(a.id))}<i class="he" aria-hidden="true">✎</i></span><b class="num">${baht2(ac[a.id]||0)}</b></button>`).join("")
+    +(zeroAc.length&&actAc.length?`<button type="button" class="hacct zero-t" data-showzero="1">${S.showZeroAccts?"ซ่อน ฿0":"+"+zeroAc.length+" บัญชี ฿0"}</button>`:"");
   renderAdj(ac);
   $("acctsWrap").hidden=!accts().length;
 
@@ -764,9 +784,18 @@ function render(){
   const unpaid=r2(due.filter(x=>!x.paid).reduce((s,x)=>s+x.a,0)+cardDue.reduce((s,x)=>s+x.a,0));
   const avail=totalCash,proj=r2(avail-unpaid);
   S._proj=proj;
-  const days=Math.max(1,Math.round((pd-t)/864e5)),perDay=proj/days;
-  const st=proj<0?"neg":perDay<100?"tight":"ok";
-  const fc=$("forecast");fc.className="forecast "+st;
+  const days=Math.max(1,Math.round((pd-t)/864e5));
+  const remLiving=Math.min(livingMonthly(),Math.max(0,Math.ceil(days/7)*livingWeekly()));
+  const saveNow=r2(avail-unpaid-remLiving);
+  const st=saveNow<0?"neg":saveNow<livingWeekly()?"tight":"ok";
+  const nextTrip=(S.cfg.trips||[]).filter(x=>okM(x.m)&&x.m>=mk).sort((a,b)=>a.m.localeCompare(b.m))[0];
+  const saveSub=saveNow<0
+    ?"เงินไม่พอบิลและกินใช้ ต้องดึงเงินเก็บเพิ่ม"
+    :nextTrip&&saveNow>=+nextTrip.budget
+      ?`รวมงบ ${nextTrip.name} (${baht(nextTrip.budget)}) · เหลือสำรอง ${baht(r2(saveNow-nextTrip.budget))}`
+      :nextTrip
+        ?`กันไว้สำหรับ ${nextTrip.name} (${mLabel(nextTrip.m)} งบ ${baht(nextTrip.budget)})`
+        :"ล็อกเก็บไว้ ห้ามปนกับค่ากินใช้";
   const unpaidItems=[...due.filter(x=>!x.paid).map(x=>({name:x.name,when:x.when,a:x.a})),...cardDue.map(x=>({name:"บิล "+x.card.name,when:x.when,a:x.a}))].sort((a,b)=>b.a-a.a);
   const fcDet=S.fcDetail?`<div class="fc-det">
     <div class="fc-row"><b>เงินรวมทุกบัญชี</b><b class="num">${baht2(avail)}</b></div>
@@ -774,13 +803,21 @@ function render(){
     <div class="fc-sep"></div>
     <div class="fc-row"><b>หัก รอจ่ายก่อน ${dl(pd)} (${unpaidItems.length} รายการ)</b><b class="num" style="color:var(--bad)">-${baht2(unpaid)}</b></div>
     ${unpaidItems.length?unpaidItems.map(x=>`<div class="fc-row sub"><span>${esc(x.name)} <span style="opacity:.75">(${esc(x.when)})</span></span><span class="num">-${baht2(x.a)}</span></div>`).join(""):`<div class="fc-row sub"><span>ไม่มีรายการค้าง</span><span class="num">฿0</span></div>`}
-    <div class="fc-row tot"><span>คงเหลือสุทธิ</span><span class="num" style="color:${proj<0?"var(--bad)":"var(--accent)"}">${baht2(proj)}</span></div>
+    <div class="fc-row"><b>หัก กันกินใช้ถึง ${dl(pd)}</b><b class="num" style="color:var(--bad)">-${baht2(remLiving)}</b></div>
+    <div class="fc-row tot"><span>เหลือล็อกเข้า "เที่ยว &amp; เก็บ"</span><span class="num" style="color:${saveNow<0?"var(--bad)":"var(--accent)"}">${baht2(saveNow)}</span></div>
   </div>`:"";
-  if(foldState().fc){fc.innerHTML=`<button type="button" class="foldh" data-hfold="fc"><span>หลังจ่ายบิลก่อน ${dl(pd)} เหลือ <b class="num">${baht(proj)}</b></span><span>▾</span></button>`}else{
-  fc.innerHTML=`<div class="line1"><span class="small">หลังจ่ายบิลก่อนเงินเดือน <b>${dl(pd)}</b> จะเหลือ</span><span style="display:flex;gap:6px;align-items:center"><span class="pill">${st==="neg"?"ไม่พอ":st==="tight"?"ตึง":"พอ"}</span><button type="button" class="foldh" data-hfold="fc" aria-label="ย่อ">▴</button></span></div>
-  <div class="val num">${baht(proj)}</div>
-  <div class="small">${proj>0?`อีก ${days} วัน · เฉลี่ยวันละ <b class="num">${baht(perDay)}</b>`:"เงินในบัญชีไม่พอจ่ายทุกรายการ"}</div>
-  <button type="button" class="fc-btn" data-fcdet="1">${S.fcDetail?"ซ่อนที่มาตัวเลข ▴":"ดูที่มาตัวเลข ▾"}</button>${fcDet}`;}
+  $("splitNow").innerHTML=`<div class="small muted">จากเงินที่มี <b class="num" style="color:var(--ink)">${baht(avail)}</b> · ถึงเงินเดือนเข้า <b>${dl(pd)}</b> (อีก ${days} วัน)</div>
+  <div class="ps-grid">
+    <div class="ps-card"><div><div class="t">🧾 ใส่กระเป๋า "รอจ่ายบิล"</div><div class="s">${unpaidItems.length?unpaidItems.length+" รายการก่อน "+dl(pd):"ไม่มีบิลค้างก่อนเงินเดือน"}</div></div><span class="v">${baht(unpaid)}</span></div>
+    <div class="ps-card"><div><div class="t">🍜 ใส่กระเป๋า "กินใช้"</div><div class="s">ถึง ${dl(pd)} · อาทิตย์ละ ${baht(livingWeekly())}</div></div><span class="v">${baht(remLiving)}</span></div>
+    <div class="ps-card ${saveNow<0?"neg":"ok"}"><div><div class="t">✈️ ล็อกเข้า "เที่ยว &amp; เก็บ"</div><div class="s">${esc(saveSub)}</div></div><span class="v" style="color:${saveNow<0?"var(--bad)":"var(--accent)"}">${baht(saveNow)}</span></div>
+  </div>
+  <button type="button" class="fc-btn" data-fcdet="1">${S.fcDetail?"ซ่อนที่มาตัวเลข ▴":"ดูรายละเอียด "+unpaidItems.length+" บิลรอจ่าย ▾"}</button>${fcDet}`;
+  const sm=S.splitMode||"now";
+  $("forecast").className="panel ksplit"+(sm==="now"?" "+st:"");
+  $("splitNow").hidden=sm!=="now";
+  $("paydaySplit").hidden=sm!=="next";
+  document.querySelectorAll("#splitModeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.splitmode===sm)));
   renderWeekly();
   renderCal();
 
@@ -796,12 +833,18 @@ function render(){
     return `<button type="button" class="alert ${d<=0||w==="ค้างจ่าย"?"late":""}" data-goto="dueSec"><span><b>${esc(nm)}</b><br><span class="small">${w}</span></span><span class="amt num">${baht2(x.a)}</span></button>`}).join("");
   $("alerts").insertAdjacentHTML("beforeend",hs.map(i=>{const d=Math.round((i.due-t)/864e5);return `<button type="button" class="alert ${d<=0?"late":""}" data-hhgo="1"><span><b>${esc(i.name)} ใกล้หมด</b><br><span class="small">${d<0?"น่าจะหมดแล้ว":d===0?"น่าจะหมดวันนี้":"อีกราว "+d+" วัน"} · ซื้อล่าสุด ${dLabel(i.last.date)}</span></span><span class="amt num">${baht2(+i.last.amount)}</span></button>`}).join(""));
   const near0=rows.filter(x=>!x.sort||(x.sort-t)/864e5<=7||(!x.paid&&x.sort<t)),near=near0.filter(x=>!x.paid),paidN=near0.length-near.length,later=rows.filter(x=>!x.paid).length-near.length;
-  $("dueSec").querySelector("h2").textContent="ต้องจ่ายใน 7 วันนี้";
-  $("dueList").innerHTML=(near.length?near.map(x=>{
-    if(x.kind==="drink") return `<div class="item"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span><button class="paybtn" data-drinkpay="${x.m}">จ่ายแล้ว</button></div>`;
-    if(x.kind==="card"){const open=S.payOpen===x.card.id;return `<div class="item"><div class="grow"><div class="t">บิล ${esc(x.card.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span><button class="paybtn" data-cardopen="${esc(x.card.id)}">${open?"ปิด":"จ่ายบิล"}</button></div>`
-      +(open?cardPayBox(x.card.id,x.a,x.nextDue,true,x.close):"")}
-    return `<div class="item${x.paid?" isdone":""}"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span>${x.paid?`<span class="paid">จ่ายแล้ว</span>`:`<button class="paybtn" data-pay="${esc(x.key)}" data-amt="${x.a}" data-name="${esc(x.name)}" data-pcat="${esc(x.cat)}" data-acct="${esc(x.acct)}" data-date="${x.date||""}">จ่ายแล้ว</button>`}</div>`}).join(""):`<div class="empty">7 วันนี้ไม่มีอะไรต้องจ่ายแล้ว 🎉</div>`)+(paidN||later?`<div class="paidn">${[paidN?"จ่ายแล้ว "+paidN+" รายการ":"",later?`<button type="button" class="slip-hint" data-opencal="1">อีก ${later} รายการก่อนเงินเดือน · เปิดปฏิทินดู</button>`:""].filter(Boolean).join(" · ")}</div>`:"");
+  const dueH2=$("dueSec").querySelector("h2"),dueEl=$("dueList");
+  if(!near.length&&!paidN){
+    dueH2.hidden=true;dueEl.className="";
+    dueEl.innerHTML=`<div class="due-ok"><span>✅ 7 วันนี้ไม่มีบิลต้องจ่าย</span>${later?`<button type="button" class="slip-hint" data-opencal="1">อีก ${later} รายการในเดือนนี้ ▾</button>`:""}</div>`;
+  }else{
+    dueH2.hidden=false;dueH2.textContent="ต้องจ่ายใน 7 วันนี้";dueEl.className="panel list";
+    dueEl.innerHTML=(near.length?near.map(x=>{
+      if(x.kind==="drink") return `<div class="item"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span><button class="paybtn" data-drinkpay="${x.m}">จ่ายแล้ว</button></div>`;
+      if(x.kind==="card"){const open=S.payOpen===x.card.id;return `<div class="item"><div class="grow"><div class="t">บิล ${esc(x.card.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span><button class="paybtn" data-cardopen="${esc(x.card.id)}">${open?"ปิด":"จ่ายบิล"}</button></div>`
+        +(open?cardPayBox(x.card.id,x.a,x.nextDue,true,x.close):"")}
+      return `<div class="item${x.paid?" isdone":""}"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span>${x.paid?`<span class="paid">จ่ายแล้ว</span>`:`<button class="paybtn" data-pay="${esc(x.key)}" data-amt="${x.a}" data-name="${esc(x.name)}" data-pcat="${esc(x.cat)}" data-acct="${esc(x.acct)}" data-date="${x.date||""}">จ่ายแล้ว</button>`}</div>`}).join(""):`<div class="empty">7 วันนี้ไม่มีอะไรต้องจ่ายแล้ว 🎉</div>`)+(paidN||later?`<div class="paidn">${[paidN?"จ่ายแล้ว "+paidN+" รายการ":"",later?`<button type="button" class="slip-hint" data-opencal="1">อีก ${later} รายการก่อนเงินเดือน · เปิดปฏิทินดู</button>`:""].filter(Boolean).join(" · ")}</div>`:"");
+  }
 
   /* cards */
   const subs=S.cfg.subs||[];
@@ -905,10 +948,11 @@ function renderWeekly(){
   }
   spent=Math.max(0,r2(spent));cardSpent=r2(cardSpent);
   const left=r2(lim-spent),pct=Math.min(100,spent/lim*100),cls=spent>lim?"neg":pct>=80?"tight":"";
+  const remW=Math.max(1,Math.round((sun-today())/864e5)+1);
   el.hidden=false;
   el.innerHTML=`<div class="wkbud-hd"><b>🍜 กินใช้อาทิตย์นี้ <span class="small muted" style="font-weight:400">(${dl(mon)} – ${dl(sun)})</span></b><span class="num small" style="color:${left<0?"var(--bad)":"var(--accent)"};font-weight:600">${left<0?"เกิน "+baht(-left):"เหลือ "+baht(left)}</span></div>
   <div class="bar"><i class="${cls}" style="width:${pct}%"></i></div>
-  <div class="wkbud-hd small muted"><span>ใช้ไป <b class="num" style="color:var(--ink)">${baht(spent)}</b> / ${baht(lim)}</span><span>ตั้งงบได้ในตั้งค่า</span></div>
+  <div class="wkbud-hd small muted"><span>ใช้ไป <b class="num" style="color:var(--ink)">${baht(spent)}</b> / ${baht(lim)}</span><span>${left>=0?`เหลือเฉลี่ยวันละ ${baht(left/remW)} (${remW} วัน)`:"งบอาทิตย์นี้เต็มแล้ว"}</span></div>
   ${cardSpent>0.5?`<div class="wkbud-tip">💳 อาทิตย์นี้รูดบัตรกินใช้ <b class="num">${baht2(cardSpent)}</b> → อย่าลืมย้ายเข้ากระเป๋ารอจ่ายบิล</div>`:""}`;
   if(mini){mini.hidden=false;mini.innerHTML=`<span>🍜 กินใช้อาทิตย์นี้ <b class="num">${baht(spent)}</b> / ${baht(lim)}</span><span class="num" style="color:${left<0?"var(--bad)":"var(--accent)"};font-weight:600">${left<0?"เกิน "+baht(-left):"เหลือ "+baht(left)}</span>`}
 }
@@ -946,7 +990,6 @@ function renderPaydaySplit(){
   const saveAmt=r2(inc-billTot-liveAmt);
   const tripsM=(S.cfg.trips||[]).filter(x=>x.m===m);
 
-  const bdg=$("bdg-split");if(bdg){bdg.textContent=inc>0?mLabel(m)+" · เก็บ "+baht(saveAmt):"";bdg.className="fbadge"+(saveAmt<0?" bad":" ok");bdg.hidden=!(inc>0)}
   const nav=`<div class="calh" style="margin-bottom:6px"><button type="button" class="ghost" data-splitoff="-1" ${off<=-1?"disabled":""} aria-label="เดือนก่อน">‹</button><div class="calh-mid"><b>${mLabel(m)}</b>${off!==0?`<button type="button" class="caltdy" data-splitoff="0">รอบถัดไป</button>`:""}</div><button type="button" class="ghost" data-splitoff="1" ${off>=5?"disabled":""} aria-label="เดือนถัดไป">›</button></div>`;
   const det=S.splitDet?`<div class="fc-det">
     <div class="fc-row"><b>ที่มา "รอจ่ายบิล"</b><b class="num">${baht2(billTot)}</b></div>
@@ -1941,16 +1984,25 @@ if(window.FB){$("fbOnly").hidden=false;$("fbLogout").addEventListener("click",()
 document.querySelectorAll(".fold").forEach(d=>{try{if(localStorage.getItem("fold:"+d.id)==="1")d.open=true;else if(localStorage.getItem("fold:"+d.id)==="0")d.open=false}catch(_){}
   d.addEventListener("toggle",()=>{try{localStorage.setItem("fold:"+d.id,d.open?"1":"0")}catch(_){}})});
 /* bottom tabs */
-const TABMAP={home:["#alerts",".hero","#adjBox","#forecast","#wkBud","#dueSec","#f-cal"],add:["#addSec","#f-hist"],money:["#moneyFinLbl","#f-cards","#f-split","#f-subs","#f-cats","#moneyDailyLbl","#f-drink","#f-ball","#f-hh"],plan:["#f-trips"],set:["#settingsBox","#backupBox"]};
+const TABMAP={home:["#alerts",".hero","#adjBox","#forecast","#wkBud","#dueSec","#f-cal"],add:["#txModeSeg","#addSec","#f-hist"],money:["#moneyFinLbl","#f-cards","#f-cats","#f-subs","#moneyDailyLbl","#f-drink","#f-ball","#f-hh"],plan:["#f-trips"],set:["#settingsBox","#backupBox"]};
 let curTab="home";try{curTab=localStorage.getItem("tab")||"home"}catch(_){}
 if(!TABMAP[curTab])curTab="home";
+function applyTxMode(){
+  const m=S.txMode||"hist";
+  document.querySelectorAll("#txModeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.txmode===m)));
+  if(curTab==="add"){
+    $("addSec").classList.toggle("tabhide",m!=="add");
+    $("f-hist").classList.toggle("tabhide",m!=="hist");
+    if(m==="hist")$("f-hist").open=true;
+  }
+}
 function showTab(t){
   curTab=t;try{localStorage.setItem("tab",t)}catch(_){}
   for(const[k,sels]of Object.entries(TABMAP))for(const q of sels){const el=document.querySelector(q);if(el)el.classList.toggle("tabhide",k!==t)}
   document.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   const sb=$("settingsBox");if(t==="set"&&S.cfg)sb.open=true;else if(t!=="set")sb.open=false;
   updateSaveBar();
-  if(t==="add"){$("f-hist").open=true;if(S.cfg&&!$("amount").value&&!S.noFocus)try{$("amount").focus({preventScroll:true})}catch(_){}}
+  if(t==="add"){applyTxMode();if((S.txMode||"hist")==="add"&&S.cfg&&!$("amount").value&&!S.noFocus)try{$("amount").focus({preventScroll:true})}catch(_){}}
   window.scrollTo(0,0);
 }
 $("alerts").addEventListener("click",e=>{if(e.target.closest("[data-hhgo]")){showTab("money");$("f-hh").open=true;$("f-hh").scrollIntoView({behavior:"smooth"});return}$("dueSec").scrollIntoView({behavior:"smooth",block:"start"})});
@@ -2004,6 +2056,9 @@ $("dateChips").addEventListener("click",e=>{const b=e.target.closest("[data-dpic
   S.dOpen=false;$("date").value=b.dataset.dpick;renderDate()});
 $("date").addEventListener("change",()=>{if($("date").value){S.dOpen=false;renderDate()}});
 document.addEventListener("click",e=>{
+  if(e.target.closest("[data-showzero]")){S.showZeroAccts=!S.showZeroAccts;render();return}
+  const sm=e.target.closest("[data-splitmode]");if(sm){S.splitMode=sm.dataset.splitmode;render();return}
+  const tm=e.target.closest("[data-txmode]");if(tm){S.txMode=tm.dataset.txmode;applyTxMode();if(S.txMode==="add"&&S.cfg&&!$("amount").value)try{$("amount").focus({preventScroll:true})}catch(_){}return}
   if(e.target.closest("[data-fcdet]")){S.fcDetail=!S.fcDetail;render();return}
   if(e.target.closest("[data-splitdet]")){S.splitDet=!S.splitDet;renderPaydaySplit();return}
   const so=e.target.closest("[data-splitoff]");if(so){const v=+so.dataset.splitoff;S.splitOff=v===0?0:Math.min(5,Math.max(-1,(S.splitOff||0)+v));renderPaydaySplit();return}
