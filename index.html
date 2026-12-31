@@ -392,11 +392,11 @@ button:active:not(:disabled){transform:scale(.97)}
     <div class="alerts" id="alerts" hidden></div>
     <div class="hero">
       <div class="hero-top">
-        <div><div class="lab">เงินทั้งหมดในบัญชี</div><div class="big num" id="mainBal">–</div></div>
+        <div><div class="lab">เงินทั้งหมด</div><div class="big num" id="mainBal">–</div></div>
         <div class="hero-stat" id="monthStat" hidden><span>เดือนนี้ใช้ไป</span><b class="num" id="monthOut">–</b></div>
       </div>
       <div id="acctsWrap" hidden>
-        <div class="haccts-hd"><span>ยอดแต่ละบัญชี</span><span>แตะเพื่อปรับยอด ✎</span></div>
+        <div class="haccts-hd"><span>บัญชี</span><span>แตะเพื่อแก้ ✎</span></div>
         <div class="haccts" id="accts"></div>
       </div>
     </div>
@@ -404,7 +404,7 @@ button:active:not(:disabled){transform:scale(.97)}
 
     <div class="panel ksplit" id="forecast">
       <div class="ks-hd">
-        <b>🏦 แบ่งกระเป๋า K-ePocket</b>
+        <b>🏦 แบ่งกระเป๋า</b>
         <div class="theme-seg" id="splitModeSeg" role="group" aria-label="โหมดแบ่งกระเป๋า">
           <button type="button" data-splitmode="now" aria-pressed="true">ตอนนี้</button>
           <button type="button" data-splitmode="next" aria-pressed="false">เดือนหน้า</button>
@@ -416,11 +416,11 @@ button:active:not(:disabled){transform:scale(.97)}
     <div class="panel wkbud" id="wkBud" hidden></div>
 
     <section id="dueSec">
-      <h2>ต้องจ่ายใน 7 วันนี้</h2>
+      <h2>บิลใกล้ครบ</h2>
       <div class="panel list" id="dueList"></div>
     </section>
 
-    <details class="fold" id="f-cal"><summary><span class="stitle">📅 ปฏิทินรอบบิลและเงินเดือน</span><span class="fbadge" id="bdg-cal" hidden></span></summary>
+    <details class="fold" id="f-cal"><summary><span class="stitle">📅 ปฏิทินบิล</span><span class="fbadge" id="bdg-cal" hidden></span></summary>
       <div class="panel cal" id="calSec">
         <div class="calh"><button type="button" class="ghost" id="calPrev" aria-label="เดือนก่อน">‹</button><div class="calh-mid"><b id="calTitle"></b><button type="button" class="caltdy" id="calToday" hidden>วันนี้</button></div><button type="button" class="ghost" id="calNext" aria-label="เดือนถัดไป">›</button></div>
         <div class="calg" id="calGrid"></div>
@@ -430,7 +430,7 @@ button:active:not(:disabled){transform:scale(.97)}
     </details>
 
     <div class="seg txseg" id="txModeSeg" role="group" aria-label="โหมดรายการ">
-      <button type="button" data-txmode="hist" aria-pressed="true">📋 ประวัติล่าสุด</button>
+      <button type="button" data-txmode="hist" aria-pressed="true">📋 รายการ</button>
       <button type="button" data-txmode="add" aria-pressed="false">➕ จดเอง</button>
     </div>
     <section id="addSec">
@@ -462,7 +462,7 @@ button:active:not(:disabled){transform:scale(.97)}
       </form>
     </section>
 
-    <div class="sec-lbl" id="moneyFinLbl">บิลและสรุปใช้จ่าย</div>
+    <div class="sec-lbl" id="moneyFinLbl">บิล &amp; สรุป</div>
     <details class="fold" id="f-cards" open><summary><span class="stitle">💳 บัตรและหนี้ผ่อน</span><span class="fbadge" id="bdg-cards" hidden></span></summary>
       <div class="panel" id="cards"></div>
       <div class="panel" id="debts" style="margin-top:10px"></div>
@@ -470,7 +470,7 @@ button:active:not(:disabled){transform:scale(.97)}
     <details class="fold" id="f-cats" open><summary><span class="stitle" id="catTitle">📊 เดือนนี้ใช้ไปกับอะไร</span><span class="fbadge" id="bdg-cats" hidden></span></summary>
       <div class="panel" id="cats2"></div>
     </details>
-    <details class="fold" id="f-subs"><summary><span class="stitle">🔁 รายจ่ายรายเดือน</span><span class="fbadge" id="bdg-subs" hidden></span></summary>
+    <details class="fold" id="f-subs"><summary><span class="stitle">🔁 จ่ายประจำ</span><span class="fbadge" id="bdg-subs" hidden></span></summary>
       <div class="panel list" id="subs"></div>
     </details>
 
@@ -541,7 +541,7 @@ button:active:not(:disabled){transform:scale(.97)}
       </details>
       <form class="settings" id="settings" novalidate></form>
     </details>
-    <details class="fold" id="backupBox"><summary><span class="stitle">💾 สำรองข้อมูล &amp; ออกจากระบบ</span></summary>
+    <details class="fold" id="backupBox"><summary><span class="stitle">💾 สำรองข้อมูล / ออกระบบ</span></summary>
       <div class="panel">
         <div class="note">ดาวน์โหลดข้อมูลทั้งหมด (รายการ บัญชี หนี้ ค่าน้ำ) เป็นไฟล์เดียว เก็บไว้ในที่ปลอดภัย แนะนำเดือนละครั้ง</div>
         <button type="button" class="primary" id="bkExport" style="margin-top:8px">ดาวน์โหลดไฟล์สำรอง</button>
@@ -790,12 +790,12 @@ function render(){
   const st=saveNow<0?"neg":saveNow<livingWeekly()?"tight":"ok";
   const nextTrip=(S.cfg.trips||[]).filter(x=>okM(x.m)&&x.m>=mk).sort((a,b)=>a.m.localeCompare(b.m))[0];
   const saveSub=saveNow<0
-    ?"เงินไม่พอบิลและกินใช้ ต้องดึงเงินเก็บเพิ่ม"
+    ?"เงินไม่พอบิลและกินใช้"
     :nextTrip&&saveNow>=+nextTrip.budget
-      ?`รวมงบ ${nextTrip.name} (${baht(nextTrip.budget)}) · เหลือสำรอง ${baht(r2(saveNow-nextTrip.budget))}`
+      ?`รวม${nextTrip.name} ${baht(nextTrip.budget)} · เหลือเก็บ ${baht(r2(saveNow-nextTrip.budget))}`
       :nextTrip
-        ?`กันไว้สำหรับ ${nextTrip.name} (${mLabel(nextTrip.m)} งบ ${baht(nextTrip.budget)})`
-        :"ล็อกเก็บไว้ ห้ามปนกับค่ากินใช้";
+        ?`เก็บไป${nextTrip.name} (${mLabel(nextTrip.m)})`
+        :"ล็อกไว้ห้ามใช้";
   const unpaidItems=[...due.filter(x=>!x.paid).map(x=>({name:x.name,when:x.when,a:x.a})),...cardDue.map(x=>({name:"บิล "+x.card.name,when:x.when,a:x.a}))].sort((a,b)=>b.a-a.a);
   const fcDet=S.fcDetail?`<div class="fc-det">
     <div class="fc-row"><b>เงินรวมทุกบัญชี</b><b class="num">${baht2(avail)}</b></div>
@@ -806,13 +806,13 @@ function render(){
     <div class="fc-row"><b>หัก กันกินใช้ถึง ${dl(pd)}</b><b class="num" style="color:var(--bad)">-${baht2(remLiving)}</b></div>
     <div class="fc-row tot"><span>เหลือล็อกเข้า "เที่ยว &amp; เก็บ"</span><span class="num" style="color:${saveNow<0?"var(--bad)":"var(--accent)"}">${baht2(saveNow)}</span></div>
   </div>`:"";
-  $("splitNow").innerHTML=`<div class="small muted">จากเงินที่มี <b class="num" style="color:var(--ink)">${baht(avail)}</b> · ถึงเงินเดือนเข้า <b>${dl(pd)}</b> (อีก ${days} วัน)</div>
+  $("splitNow").innerHTML=`<div class="small muted">ถึงเงินเดือนเข้า <b>${dl(pd)}</b> (อีก ${days} วัน)</div>
   <div class="ps-grid">
-    <div class="ps-card"><div><div class="t">🧾 ใส่กระเป๋า "รอจ่ายบิล"</div><div class="s">${unpaidItems.length?unpaidItems.length+" รายการก่อน "+dl(pd):"ไม่มีบิลค้างก่อนเงินเดือน"}</div></div><span class="v">${baht(unpaid)}</span></div>
-    <div class="ps-card"><div><div class="t">🍜 ใส่กระเป๋า "กินใช้"</div><div class="s">ถึง ${dl(pd)} · อาทิตย์ละ ${baht(livingWeekly())}</div></div><span class="v">${baht(remLiving)}</span></div>
-    <div class="ps-card ${saveNow<0?"neg":"ok"}"><div><div class="t">✈️ ล็อกเข้า "เที่ยว &amp; เก็บ"</div><div class="s">${esc(saveSub)}</div></div><span class="v" style="color:${saveNow<0?"var(--bad)":"var(--accent)"}">${baht(saveNow)}</span></div>
+    <div class="ps-card"><div><div class="t">🧾 รอจ่ายบิล</div><div class="s">${unpaidItems.length?unpaidItems.length+" รายการ":"ไม่มีค้าง"}</div></div><span class="v">${baht(unpaid)}</span></div>
+    <div class="ps-card"><div><div class="t">🍜 กินใช้</div><div class="s">อาทิตย์ละ ${baht(livingWeekly())}</div></div><span class="v">${baht(remLiving)}</span></div>
+    <div class="ps-card ${saveNow<0?"neg":"ok"}"><div><div class="t">✈️ เที่ยว &amp; เก็บ</div><div class="s">${esc(saveSub)}</div></div><span class="v" style="color:${saveNow<0?"var(--bad)":"var(--accent)"}">${baht(saveNow)}</span></div>
   </div>
-  <button type="button" class="fc-btn" data-fcdet="1">${S.fcDetail?"ซ่อนที่มาตัวเลข ▴":"ดูรายละเอียด "+unpaidItems.length+" บิลรอจ่าย ▾"}</button>${fcDet}`;
+  <button type="button" class="fc-btn" data-fcdet="1">${S.fcDetail?"ซ่อน ▴":"ดูรายการบิล ("+unpaidItems.length+") ▾"}</button>${fcDet}`;
   const sm=S.splitMode||"now";
   $("forecast").className="panel ksplit"+(sm==="now"?" "+st:"");
   $("splitNow").hidden=sm!=="now";
@@ -836,14 +836,14 @@ function render(){
   const dueH2=$("dueSec").querySelector("h2"),dueEl=$("dueList");
   if(!near.length&&!paidN){
     dueH2.hidden=true;dueEl.className="";
-    dueEl.innerHTML=`<div class="due-ok"><span>✅ 7 วันนี้ไม่มีบิลต้องจ่าย</span>${later?`<button type="button" class="slip-hint" data-opencal="1">อีก ${later} รายการในเดือนนี้ ▾</button>`:""}</div>`;
+    dueEl.innerHTML=`<div class="due-ok"><span>✅ 7 วันนี้ไม่มีบิล</span>${later?`<button type="button" class="slip-hint" data-opencal="1">ดูอีก ${later} รายการ ▾</button>`:""}</div>`;
   }else{
-    dueH2.hidden=false;dueH2.textContent="ต้องจ่ายใน 7 วันนี้";dueEl.className="panel list";
+    dueH2.hidden=false;dueH2.textContent="บิลใกล้ครบ";dueEl.className="panel list";
     dueEl.innerHTML=(near.length?near.map(x=>{
       if(x.kind==="drink") return `<div class="item"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span><button class="paybtn" data-drinkpay="${x.m}">จ่ายแล้ว</button></div>`;
       if(x.kind==="card"){const open=S.payOpen===x.card.id;return `<div class="item"><div class="grow"><div class="t">บิล ${esc(x.card.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span><button class="paybtn" data-cardopen="${esc(x.card.id)}">${open?"ปิด":"จ่ายบิล"}</button></div>`
         +(open?cardPayBox(x.card.id,x.a,x.nextDue,true,x.close):"")}
-      return `<div class="item${x.paid?" isdone":""}"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span>${x.paid?`<span class="paid">จ่ายแล้ว</span>`:`<button class="paybtn" data-pay="${esc(x.key)}" data-amt="${x.a}" data-name="${esc(x.name)}" data-pcat="${esc(x.cat)}" data-acct="${esc(x.acct)}" data-date="${x.date||""}">จ่ายแล้ว</button>`}</div>`}).join(""):`<div class="empty">7 วันนี้ไม่มีอะไรต้องจ่ายแล้ว 🎉</div>`)+(paidN||later?`<div class="paidn">${[paidN?"จ่ายแล้ว "+paidN+" รายการ":"",later?`<button type="button" class="slip-hint" data-opencal="1">อีก ${later} รายการก่อนเงินเดือน · เปิดปฏิทินดู</button>`:""].filter(Boolean).join(" · ")}</div>`:"");
+      return `<div class="item${x.paid?" isdone":""}"><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.when)}</div></div><span class="amt num">${baht2(x.a)}</span>${x.paid?`<span class="paid">จ่ายแล้ว</span>`:`<button class="paybtn" data-pay="${esc(x.key)}" data-amt="${x.a}" data-name="${esc(x.name)}" data-pcat="${esc(x.cat)}" data-acct="${esc(x.acct)}" data-date="${x.date||""}">จ่ายแล้ว</button>`}</div>`}).join(""):`<div class="empty">✅ 7 วันนี้ไม่มีบิล</div>`)+(paidN||later?`<div class="paidn">${[paidN?"จ่ายแล้ว "+paidN+" รายการ":"",later?`<button type="button" class="slip-hint" data-opencal="1">ดูอีก ${later} รายการ ▾</button>`:""].filter(Boolean).join(" · ")}</div>`:"");
   }
 
   /* cards */
@@ -867,7 +867,7 @@ function render(){
     const biRows=bi.length?`<div class="list" style="margin-top:2px">${bi.map(i=>`<div class="item" style="padding:7px 0"><div class="grow"><div class="t small">${esc(i.name.replace(/\s*\(.*$/,""))}</div><div class="s" style="font-size:12.5px">ผ่อนบนบัตร · ครบ ${dl(i.due)}</div></div><span class="amt num small">${baht2(i.a)}</span><button type="button" class="paybtn" data-pay="${esc(i.key)}" data-amt="${i.a}" data-name="${esc(i.name.replace(/\s*\(.*$/,""))}" data-pcat="หนี้/ผ่อน" data-acct="${esc(i.acct)}" data-date="${esc(i.date)}">จ่ายแล้ว</button></div>`).join("")}</div>`:"";
     return `<div class="cardbox"><div class="hd"><b>${esc(c.name)}</b><span style="display:flex;gap:6px;align-items:center">${s.has?`<span class="cyc">ตัด ${c.closeDay} · ครบ ${c.dueDay}</span>`:""}${payAmt>0.5?`<button type="button" class="paybtn" data-cardopen="${esc(ckey)}">${copen?"ปิด":"จ่ายบิล"}</button>`:""}</span></div>${body}
     ${copen&&payAmt>0.5?cardPayBox(c.id,payAmt,payNx,payInPd,payFc):""}${biRows}
-    ${(bi.length||ci.length||onCard.length)?`<button type="button" class="cmore" data-cmore="${esc(c.id)}">${S.cmore?.[c.id]?"ซ่อน ▴":"ยอดนี้มีอะไรบ้าง ▾"}</button>`:""}
+    ${(bi.length||ci.length||onCard.length)?`<button type="button" class="cmore" data-cmore="${esc(c.id)}">${S.cmore?.[c.id]?"ซ่อน ▴":"ดูรายละเอียด ▾"}</button>`:""}
     ${S.cmore?.[c.id]&&(bi.length||ci.length)?`<div class="subline">รวมผ่อน: ${[...bi,...ci].map(i=>esc(i.name.replace(/\s*\(.*$/,""))+" "+baht2(i.a)).join(" · ")}</div>`:""}
     ${S.cmore?.[c.id]&&onCard.length?`<div class="subline">รายเดือน: ${onCard.map(x=>esc(x.name)).join(", ")} · ${baht2(onCard.reduce((a,x)=>a+ +x.amount,0))}/เดือน</div>`:""}</div>`}).join(""):`<div class="empty">ยังไม่มีบัตร เพิ่มได้ในตั้งค่า</div>`;
 
@@ -916,7 +916,7 @@ function render(){
   const rowsC=names.map(k=>({k,v:Math.max(0,byCat[k]||0),b:+bud[k]||0})).sort((x,y)=>(y.b?y.v/y.b:-1)-(x.b?x.v/x.b:-1)||y.v-x.v);
   const maxV=Math.max(1,...rowsC.filter(r=>!r.b).map(r=>r.v)),tot=rowsC.reduce((s,r)=>s+r.v,0);
   setBdg("bdg-cats",curTot>0.5?baht(curTot):"");
-  $("catTitle").textContent="📊 "+mLabel(cmk)+" ใช้ไปกับอะไร";
+  $("catTitle").textContent="📊 สรุป "+mLabel(cmk);
   const catNav=`<div class="calh" style="margin-bottom:6px"><button type="button" class="ghost" data-catoff="-1" ${catOff<=-12?"disabled":""} aria-label="เดือนก่อน">‹</button><div class="calh-mid"><b>${mLabel(cmk)}</b>${catOff<0?`<button type="button" class="caltdy" data-catoff="0">เดือนนี้</button>`:""}</div><button type="button" class="ghost" data-catoff="1" ${catOff>=0?"disabled":""} aria-label="เดือนถัดไป">›</button></div>`;
   $("cats2").innerHTML=catNav+(rowsC.length?rowsC.map(r=>{const p=r.b?r.v/r.b:0,cls=r.b?(p>1?"over":p>.8?"near":""):"";
     return `<div class="cat"><span>${esc(r.k)}</span><div class="track"><i class="${cls}" style="width:${r.b?Math.min(100,p*100):r.v/maxV*100}%"></i></div><span class="amt num">${baht(r.v)}${r.b?`<span class="muted small"> / ${baht(r.b)}</span>`:""}</span></div>`}).join("")
@@ -950,10 +950,10 @@ function renderWeekly(){
   const left=r2(lim-spent),pct=Math.min(100,spent/lim*100),cls=spent>lim?"neg":pct>=80?"tight":"";
   const remW=Math.max(1,Math.round((sun-today())/864e5)+1);
   el.hidden=false;
-  el.innerHTML=`<div class="wkbud-hd"><b>🍜 กินใช้อาทิตย์นี้ <span class="small muted" style="font-weight:400">(${dl(mon)} – ${dl(sun)})</span></b><span class="num small" style="color:${left<0?"var(--bad)":"var(--accent)"};font-weight:600">${left<0?"เกิน "+baht(-left):"เหลือ "+baht(left)}</span></div>
+  el.innerHTML=`<div class="wkbud-hd"><b>🍜 กินใช้อาทิตย์นี้</b><span class="num small" style="color:${left<0?"var(--bad)":"var(--accent)"};font-weight:600">${left<0?"เกิน "+baht(-left):"เหลือ "+baht(left)}</span></div>
   <div class="bar"><i class="${cls}" style="width:${pct}%"></i></div>
-  <div class="wkbud-hd small muted"><span>ใช้ไป <b class="num" style="color:var(--ink)">${baht(spent)}</b> / ${baht(lim)}</span><span>${left>=0?`เหลือเฉลี่ยวันละ ${baht(left/remW)} (${remW} วัน)`:"งบอาทิตย์นี้เต็มแล้ว"}</span></div>
-  ${cardSpent>0.5?`<div class="wkbud-tip">💳 อาทิตย์นี้รูดบัตรกินใช้ <b class="num">${baht2(cardSpent)}</b> → อย่าลืมย้ายเข้ากระเป๋ารอจ่ายบิล</div>`:""}`;
+  <div class="wkbud-hd small muted"><span>ใช้ไป <b class="num" style="color:var(--ink)">${baht(spent)}</b> / ${baht(lim)}</span><span>${left>=0?`วันละ ${baht(left/remW)} (เหลือ ${remW} วัน)`:"เกินงบแล้ว"}</span></div>
+  ${cardSpent>0.5?`<div class="wkbud-tip">💳 รูดบัตรไป <b class="num">${baht2(cardSpent)}</b> → ย้ายเข้ากระเป๋าบิลด้วย</div>`:""}`;
   if(mini){mini.hidden=false;mini.innerHTML=`<span>🍜 กินใช้อาทิตย์นี้ <b class="num">${baht(spent)}</b> / ${baht(lim)}</span><span class="num" style="color:${left<0?"var(--bad)":"var(--accent)"};font-weight:600">${left<0?"เกิน "+baht(-left):"เหลือ "+baht(left)}</span>`}
 }
 
@@ -1002,12 +1002,12 @@ function renderPaydaySplit(){
 
   el.innerHTML=`${nav}<div class="small muted">เงินเข้า ${mLabel(m)}: <b class="num" style="color:var(--ink)">${baht(inc)}</b>${extras>0?` (เงินเดือน ${baht(sal)} + พิเศษ ${baht(extras)})`:""}</div>
   <div class="ps-grid">
-    <div class="ps-card"><div><div class="t">🧾 ใส่กระเป๋า "รอจ่ายบิล"</div><div class="s">หนี้ผ่อน + บิลบัตร + รายเดือน + ค่าน้ำ</div></div><span class="v">${baht(billTot)}</span></div>
-    <div class="ps-card"><div><div class="t">🍜 ใส่กระเป๋า "กินใช้"</div><div class="s">โอนเข้าบัญชีหลัก จันทร์ละ ${baht(livingWeekly())}</div></div><span class="v">${baht(liveAmt)}</span></div>
-    <div class="ps-card ${saveAmt<0?"neg":"ok"}"><div><div class="t">✈️ เหลือล็อกเข้า "เที่ยว &amp; เก็บ"</div><div class="s">${saveAmt<0?"เดือนนี้รายจ่ายเกินเงินเข้า ต้องดึงจากที่เก็บไว้":"โอนเข้ากระเป๋าเก็บทันทีวันเงินเข้า"}</div></div><span class="v" style="color:${saveAmt<0?"var(--bad)":"var(--accent)"}">${saveAmt>=0?"+":""}${baht(saveAmt)}</span></div>
+    <div class="ps-card"><div><div class="t">🧾 รอจ่ายบิล</div><div class="s">หนี้ + บัตร + จ่ายประจำ + น้ำ</div></div><span class="v">${baht(billTot)}</span></div>
+    <div class="ps-card"><div><div class="t">🍜 กินใช้</div><div class="s">อาทิตย์ละ ${baht(livingWeekly())}</div></div><span class="v">${baht(liveAmt)}</span></div>
+    <div class="ps-card ${saveAmt<0?"neg":"ok"}"><div><div class="t">✈️ เที่ยว &amp; เก็บ</div><div class="s">${saveAmt<0?"รายจ่ายเกินเงินเดือน":"ล็อกไว้ทันที"}</div></div><span class="v" style="color:${saveAmt<0?"var(--bad)":"var(--accent)"}">${saveAmt>=0?"+":""}${baht(saveAmt)}</span></div>
   </div>
   ${tripsM.length?`<div class="warnline" style="margin-top:6px">✈️ เดือนนี้มีทริป: ${tripsM.map(x=>esc(x.name)+" ("+baht(x.budget)+")").join(", ")}</div>`:""}
-  <button type="button" class="fc-btn" data-splitdet="1">${S.splitDet?"ซ่อนรายละเอียดยอดรอจ่ายบิล ▴":"ดูรายละเอียดยอดรอจ่ายบิล ▾"}</button>${det}`;
+  <button type="button" class="fc-btn" data-splitdet="1">${S.splitDet?"ซ่อน ▴":"ดูที่มาบิล ▾"}</button>${det}`;
 }
 
 function renderHistory(){
@@ -1778,7 +1778,7 @@ function monthPicker(k="t"){
 }
 function tripCards(){const ev=evalTrips();return (ev.length?ev.map(x=>{const p=Math.max(0,Math.min(100,x.saved/x.t.budget*100));
     return `<div class="trip"><div class="hd"><b>${esc(x.t.name)} · ${mLabel(x.t.m)}</b><span class="tpill ${x.st}">${x.st==="ok"?"เก็บทัน":x.st==="tight"?"ตึง":"ไม่ทัน"}</span></div>
-    <div class="small muted">งบ ${baht(x.t.budget)} · คาดว่าเก็บได้ ${baht(Math.max(0,x.saved))}${x.gap>0?` · ขาด ${baht(x.gap)}`:` · เหลือ ${baht(-x.gap)}`}</div>
+    <div class="small muted">งบ ${baht(x.t.budget)} · มี ${baht(Math.max(0,x.saved))}${x.gap>0?` (ขาด ${baht(x.gap)})`:` (เหลือ ${baht(-x.gap)})`}</div>
     <div class="bar"><i class="${x.st==="ok"?"":x.st}" style="width:${p}%"></i></div>
     ${x.gap>0?`<ul class="opts">${x.st==="tight"?x.cuts.map(c=>`<li>${esc(c)}</li>`).join(""):""}${x.later?`<li>หรือเลื่อนไป ${mLabel(x.later)} ไม่ต้องลดอะไร</li>`:""}${x.st==="neg"&&!x.later?"<li>ยังเก็บไม่ทันภายใน 2 ปี ลองลดงบทริป</li>":""}</ul>`:""}
     <div style="text-align:right"><button class="del" data-trm="${esc(x.t.id)}">ลบทริป</button></div></div>`}).join(""):`<div class="empty">ยังไม่มีทริป กด + เพิ่มทริปด้านล่าง</div>`)}
@@ -1787,10 +1787,10 @@ function renderTrips(){
   el.innerHTML=`<div style="font-weight:700;font-size:17px;margin-bottom:6px">✈️ แผนทริป</div><div id="tripCards">${tripCards()}</div>`
   +(S.tAdd?`<div class="tsec"><button type="button" class="dmini" data-tsec="tAdd"><span>เพิ่มทริปใหม่</span><span>✕</span></button><div class="tadd" style="margin-top:0"><div class="field"><label for="t_name">ชื่อทริป</label><input id="t_name" placeholder="ญี่ปุ่น"></div><div class="field" style="grid-column:1/-1"><span class="small muted">เดือนที่ไป</span>${monthPicker()}</div><div class="field"><label for="t_b">งบ</label><input id="t_b" inputmode="decimal" placeholder="25000"></div><button class="paybtn" id="t_add">เพิ่ม</button></div></div>`:`<button type="button" class="addbtn" data-tsec="tAdd">+ เพิ่มทริป</button>`)+`
   ${M.raw(M.start)<0?`<div class="warnline">แผน ${mLabel(M.start)} เกินเงินเดือน ${baht(-M.raw(M.start))}</div>`:""}
-  <div class="note">คำนวณจากเงินสดสุทธิหลังบิลรอบนี้ (${baht(M.base)}) + เงินเดือน/โบนัสตั้งแต่ ${mLabel(M.start)} (หักหนี้ บิลบัตร และงบกินใช้แล้ว)</div>
+  <div class="note">คิดจากเงินเหลือหลังบิล (${baht(M.base)}) + เงินเดือนใหม่ หักหนี้และกินใช้แล้ว</div>
   <div class="tsec"><button type="button" class="dmini" data-tsec="xAdd"><span>เงินพิเศษ (โบนัส)</span><span>${S.xAdd?"✕":"+ เพิ่ม"}</span></button>${S.xAdd?`<div class="tadd" style="grid-template-columns:1fr auto;margin-top:0"><div class="field" style="grid-column:1/-1"><span class="small muted">เดือนที่ได้ (เช่นโบนัส)</span>${monthPicker("x")}</div><div class="field"><label for="x_a">จำนวน</label><input id="x_a" inputmode="decimal"></div><button class="ghost" id="x_add">เพิ่ม</button></div>`:""}
   ${(S.cfg.extras||[]).map((x,i)=>`<div class="item"><div class="grow small">เงินพิเศษ ${mLabel(x.m)}</div><span class="amt num">${baht(x.amount)}</span><button class="del" data-xrm="${i}">ลบ</button></div>`).join("")}</div>
-  <div class="tsec"><button type="button" class="dmini" data-tsec="tTune"><span>ลองปรับงบดูว่าเก็บทันไหม</span><span>${S.tTune?"▴":"▾"}</span></button>${S.tTune?`<div class="fgrid">${TBUD.map(([k,l])=>`<div class="field"><label for="tb_${k}">${l}</label><input id="tb_${k}" class="tbud" inputmode="decimal" value="${k==="personal"?M.personal:M.reserve}"></div>`).join("")}</div><div class="small" id="tPrev" style="margin:8px 0"></div><p class="small muted" style="margin:0 0 8px">ลองปรับดูเฉยๆ ไม่บันทึก</p><button class="ghost" id="t_reset">กลับเป็นงบจริง</button>`:""}</div>`;
+  <div class="tsec"><button type="button" class="dmini" data-tsec="tTune"><span>ลองปรับงบดู</span><span>${S.tTune?"▴":"▾"}</span></button>${S.tTune?`<div class="fgrid">${TBUD.map(([k,l])=>`<div class="field"><label for="tb_${k}">${l}</label><input id="tb_${k}" class="tbud" inputmode="decimal" value="${k==="personal"?M.personal:M.reserve}"></div>`).join("")}</div><div class="small" id="tPrev" style="margin:8px 0"></div><p class="small muted" style="margin:0 0 8px">ลองปรับดูเฉยๆ ไม่บันทึก</p><button class="ghost" id="t_reset">กลับเป็นงบจริง</button>`:""}</div>`;
   tPreview();
 }
 const TBUD=[["personal","งบกินใช้ต่อเดือน"],["reserve","กันเก็บสำรองต่อเดือน"]];
